@@ -1,0 +1,12 @@
+__pycache__/
+venv/
+results/models/
+data/dataset.json
+data/post_id_divisions.json
+data/hatecheck.csv
+*.log
+~$*
+docs/MidTerm_Report_IEEE.pdf
+docs/Presentation.pptx
+docs/Simple_Explainer.md
+docs/Simple_Explainer.pdf

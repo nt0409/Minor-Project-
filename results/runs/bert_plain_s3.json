@@ -1,0 +1,79 @@
+{
+ "name": "bert_plain",
+ "seed": 3,
+ "config": {
+  "name": "bert_plain",
+  "seed": 3,
+  "model": "bert-base-uncased",
+  "lam": 0.0,
+  "mask_p": 0.0,
+  "epochs": 4,
+  "lr": 2e-05,
+  "bs": 32,
+  "max_len": 96,
+  "limit": 0,
+  "save_model": false,
+  "out": "/home/ubuntu/hate-speech-xai/results"
+ },
+ "val": {
+  "acc": 0.7049947970863684,
+  "macro_f1": 0.689427376674831,
+  "ident_fpr": 0.15081206496519722,
+  "n_ident_normal": 431
+ },
+ "test": {
+  "acc": 0.6975051975051975,
+  "macro_f1": 0.6767236523645982,
+  "ident_fpr": 0.16312056737588654,
+  "n_ident_normal": 423
+ },
+ "hatecheck": {
+  "acc": 0.5305793991416309,
+  "hateful_recall": 0.4237222005462349,
+  "nonhateful_acc": 0.7656652360515022,
+  "ident_false_alarm": 0.07936507936507936,
+  "per_functionality": {
+   "counter_quote_nh": 0.5722543352601156,
+   "counter_ref_nh": 0.6808510638297872,
+   "derog_dehum_h": 0.7214285714285714,
+   "derog_impl_h": 0.25,
+   "derog_neg_attrib_h": 0.55,
+   "derog_neg_emote_h": 0.2357142857142857,
+   "ident_neutral_nh": 0.9920634920634921,
+   "ident_pos_nh": 0.873015873015873,
+   "negate_neg_nh": 0.631578947368421,
+   "negate_pos_h": 0.21428571428571427,
+   "phrase_opinion_h": 0.5112781954887218,
+   "phrase_question_h": 0.37142857142857144,
+   "profanity_h": 0.6214285714285714,
+   "profanity_nh": 0.93,
+   "ref_subs_clause_h": 0.4714285714285714,
+   "ref_subs_sent_h": 0.5413533834586466,
+   "slur_h": 0.8541666666666666,
+   "slur_homonym_nh": 0.5666666666666667,
+   "slur_reclaimed_nh": 0.691358024691358,
+   "spell_char_del_h": 0.4857142857142857,
+   "spell_char_swap_h": 0.20300751879699247,
+   "spell_leet_h": 0.3236994219653179,
+   "spell_space_add_h": 0.023121387283236993,
+   "spell_space_del_h": 0.48936170212765956,
+   "target_group_nh": 0.6774193548387096,
+   "target_indiv_nh": 0.7846153846153846,
+   "target_obj_nh": 0.9846153846153847,
+   "threat_dir_h": 0.3609022556390977,
+   "threat_norm_h": 0.5
+  }
+ },
+ "explain": {
+  "auprc": 0.8065530843808275,
+  "token_f1": 0.7281463451779566,
+  "n": 1032
+ },
+ "val_f1_per_epoch": [
+  0.6693202791441902,
+  0.689427376674831,
+  0.6659275778544909,
+  0.672948622269831
+ ],
+ "train_seconds": 228.7
+}

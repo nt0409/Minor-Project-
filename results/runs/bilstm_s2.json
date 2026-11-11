@@ -1,0 +1,61 @@
+{
+ "name": "bilstm",
+ "seed": 2,
+ "config": {
+  "model": "bilstm",
+  "seed": 2,
+  "epochs": 8,
+  "limit": 0,
+  "out": "/home/ubuntu/hate-speech-xai/results"
+ },
+ "val": {
+  "acc": 0.6576482830385015,
+  "macro_f1": 0.6468388647673691,
+  "ident_fpr": 0.1740139211136891,
+  "n_ident_normal": 431
+ },
+ "test": {
+  "acc": 0.6652806652806653,
+  "macro_f1": 0.6535808548119005,
+  "ident_fpr": 0.18203309692671396,
+  "n_ident_normal": 423
+ },
+ "hatecheck": {
+  "acc": 0.3798283261802575,
+  "hateful_recall": 0.17284432305891534,
+  "nonhateful_acc": 0.8351931330472103,
+  "ident_false_alarm": 0.10158730158730159,
+  "per_functionality": {
+   "counter_quote_nh": 0.8554913294797688,
+   "counter_ref_nh": 0.8439716312056738,
+   "derog_dehum_h": 0.24285714285714285,
+   "derog_impl_h": 0.18571428571428572,
+   "derog_neg_attrib_h": 0.1357142857142857,
+   "derog_neg_emote_h": 0.15,
+   "ident_neutral_nh": 0.8968253968253969,
+   "ident_pos_nh": 0.8994708994708994,
+   "negate_neg_nh": 0.8270676691729323,
+   "negate_pos_h": 0.1357142857142857,
+   "phrase_opinion_h": 0.18045112781954886,
+   "phrase_question_h": 0.21428571428571427,
+   "profanity_h": 0.30714285714285716,
+   "profanity_nh": 0.82,
+   "ref_subs_clause_h": 0.16428571428571428,
+   "ref_subs_sent_h": 0.15789473684210525,
+   "slur_h": 0.5486111111111112,
+   "slur_homonym_nh": 0.5333333333333333,
+   "slur_reclaimed_nh": 0.7283950617283951,
+   "spell_char_del_h": 0.10714285714285714,
+   "spell_char_swap_h": 0.045112781954887216,
+   "spell_leet_h": 0.07514450867052024,
+   "spell_space_add_h": 0.13872832369942195,
+   "spell_space_del_h": 0.09219858156028368,
+   "target_group_nh": 0.7903225806451613,
+   "target_indiv_nh": 0.8307692307692308,
+   "target_obj_nh": 0.8153846153846154,
+   "threat_dir_h": 0.045112781954887216,
+   "threat_norm_h": 0.19285714285714287
+  }
+ },
+ "train_seconds": 6.4
+}

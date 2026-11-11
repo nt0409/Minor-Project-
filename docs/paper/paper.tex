@@ -1,0 +1,218 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{iftex}
+\ifPDFTeX\else\usepackage{fontspec}\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]\setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]\fi % Times with XeLaTeX/Tectonic; pdfLaTeX keeps IEEEtran's default
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\graphicspath{{figs/}}
+
+\begin{document}
+
+\title{Rationale-Guided Attention for Explainable Hate Speech Detection: A Comparative Study with Identity-Term Stress Testing}
+
+\author{\IEEEauthorblockN{Thakur Narayan Dilip}
+\IEEEauthorblockA{Roll No. 2023UG3011\\{}
+B.Tech CSE (DSAI), IIIT Ranchi\\{}
+11 November 2026}
+\and
+\IEEEauthorblockN{Dr. Kirti Kumari}
+\IEEEauthorblockA{Supervisor\\{}
+IIIT Ranchi}}
+
+\maketitle
+
+\begin{abstract}
+Hate speech classifiers are usually judged by a single accuracy figure, which says nothing about whether a model wrongly flags harmless sentences that merely mention a group, or whether its decision can be explained to a moderator. We build a three-class detector (hate, offensive, normal) on HateXplain and compare a TF-IDF logistic regression, a BiLSTM, a fine-tuned BERT, BERT with identity-term masking, and BERT trained with rationale-guided attention, in which the model's attention is supervised with the words that human annotators highlighted. Every neural model is trained with three seeds and evaluated on the HateXplain test set and on the independent HateCheck functional test suite. Rationale-guided training raises the agreement between model attention and human rationales from 81.8 to 91.8 AUPRC and from 74.3 to 86.9 token-F1 while macro-F1 is preserved (68.6 against 68.2). On HateCheck it reaches the highest accuracy (62.0\%) and hateful recall (58.4\%) with a seed standard deviation below one point. Moving from TF-IDF to BERT reduces false alarms on harmless identity sentences from 19.7\% to 6.3\%, and identity masking gives a further significant reduction on in-domain data ($p = 0.002$). A live demonstration shows each model's verdict with its highlighted words.
+\end{abstract}
+
+\begin{IEEEkeywords}
+hate speech detection, explainable AI, rationale supervision, attention, BERT, unintended bias, HateXplain, HateCheck
+\end{IEEEkeywords}
+
+\section{Introduction}
+Automatic hate speech detection is now a standard component of content moderation. Most systems are reported with accuracy or F1 on a held-out split of their own training corpus. Two properties that matter in deployment are not captured by that number.
+
+The first is \emph{unintended identity bias}. Group names such as ``Muslim'', ``gay'' or ``Black'' occur frequently in hateful posts, so a classifier can learn to treat the group name itself as evidence of hate and then flag harmless sentences such as ``I am a proud gay man'' \cite{dixon2018}. The second is \emph{explainability}: a moderator who sees only a label cannot check why a post was flagged.
+
+HateXplain \cite{mathew2021} provides, for every toxic post, the words that human annotators marked as the reason for their label. This makes it possible to train a model not only on what to predict but also on where to look. HateCheck \cite{rottger2021} provides hand-written functional tests, including harmless sentences that mention identity groups, which allow bias to be measured independently of the training distribution.
+
+This paper makes the following contributions.
+\begin{itemize}
+\item A controlled comparison of classic machine learning, a recurrent network and a transformer on HateXplain, all scored with the same accuracy, bias and explainability metrics.
+\item An implementation of rationale-guided attention for BERT, studied at three supervision strengths with three seeds each, together with identity-term masking as a second training strategy.
+\item An evaluation on the independent HateCheck suite with paired-bootstrap significance tests against the plain BERT baseline.
+\item An interactive demonstration that shows each model's verdict together with the words it attended to.
+\end{itemize}
+
+\section{Related Work}
+\textbf{Hate speech detection.} Early systems used bag-of-words features with linear classifiers; recurrent networks and, later, pre-trained transformers such as BERT \cite{devlin2019} improved accuracy by modelling context.
+
+\textbf{Unintended bias.} Dixon et al.\ \cite{dixon2018} showed that toxicity classifiers over-predict toxicity for comments containing identity terms and proposed measuring it with targeted test sets. HateCheck \cite{rottger2021} extends this idea to 29 functional categories, covering both hateful and non-hateful constructions.
+
+\textbf{Explainability.} HateXplain \cite{mathew2021} released token-level human rationales and showed that attention can be supervised with them. Whether attention weights constitute explanations has been debated \cite{jain2019}; in this work attention agreement is used as a measure of plausibility, that is, how closely the model's focus matches human judgement.
+
+\section{Methodology}
+
+\subsection{Task and Data}
+Each post is classified as \emph{normal}, \emph{offensive} or \emph{hate speech}. We use the official HateXplain split with 15{,}383 training, 1{,}922 validation and 1{,}924 test posts collected from Twitter and Gab. The label is the majority vote of three annotators. For a toxic post with tokens $w_1,\dots,w_n$, the rationale $r_i \in [0,1]$ is the fraction of annotators who highlighted $w_i$.
+
+HateCheck contains 3{,}728 test sentences in 29 categories and is used only for evaluation.
+
+\subsection{Baselines}
+\textbf{TF-IDF + LR.} Word unigrams and bigrams with sublinear term frequency, classified by logistic regression with balanced class weights.
+
+\textbf{BiLSTM.} 200-dimensional embeddings trained from scratch, one bidirectional LSTM layer with 128 hidden units per direction, max-pooling over time and a linear output layer.
+
+\textbf{BERT.} \texttt{bert-base-uncased} with a three-way classification head, fine-tuned with cross-entropy loss $\mathcal{L}_{\mathrm{CE}}$.
+
+\subsection{Rationale-Guided Attention}
+Let $a_j$ be the attention from the \texttt{[CLS]} token to word-piece $j$ in the last encoder layer, averaged over heads, so that $\sum_j a_j = 1$. The word-level rationale is copied to every word-piece of that word and normalised into a target distribution
+\begin{equation}
+\hat{r}_j = \frac{r_{\omega(j)}}{\sum_k r_{\omega(k)}},
+\end{equation}
+where $\omega(j)$ is the word that word-piece $j$ belongs to. The attention loss is the cross-entropy between the target and the model's attention,
+\begin{equation}
+\mathcal{L}_{\mathrm{att}} = -\sum_j \hat{r}_j \log a_j ,
+\end{equation}
+and the training objective is
+\begin{equation}
+\mathcal{L} = \mathcal{L}_{\mathrm{CE}} + \lambda\, \mathcal{L}_{\mathrm{att}} .
+\end{equation}
+$\mathcal{L}_{\mathrm{att}}$ is applied to toxic posts, which are the posts that carry rationales. We study $\lambda \in \{1, 10, 100\}$.
+
+\subsection{Identity-Term Masking}
+During training, each occurrence of a word from a fixed list of 48 neutral group names is replaced by \texttt{[MASK]} with probability 0.5. Slurs are not in the list, since a slur is a legitimate signal of hate whereas a group name is not. We also train a combined model with both masking and the rationale loss ($\lambda = 10$).
+
+\subsection{Evaluation Metrics}
+\textbf{Classification.} Accuracy and macro-F1 on the HateXplain test set.
+
+\textbf{Identity false alarms.} (i) On HateXplain: the share of test posts labelled normal that contain an identity term ($n = 423$) and are predicted offensive or hate. (ii) On HateCheck: the share of the 315 sentences in the ``neutral identity'' and ``positive identity'' categories that are predicted offensive or hate.
+
+\textbf{HateCheck accuracy and hateful recall.} A sentence counts as flagged when the prediction is not \emph{normal}.
+
+\textbf{Explainability.} For toxic test posts, a word is a human-rationale word when at least half of the annotators highlighted it. We report the area under the precision-recall curve (AUPRC) of the model's per-word attention against these labels, and token-F1 between the human words and the model's top-$k$ words, where $k$ is the number of human words.
+
+\textbf{Significance.} Paired bootstrap with 1{,}000 resamples against plain BERT, each metric averaged over the three seeds, with a 95\% percentile interval and a two-sided $p$-value.
+
+\section{Experimental Setup}
+All BERT variants are trained for 4 epochs with AdamW, learning rate $2\times10^{-5}$, batch size 32, maximum length 96 tokens, linear warm-up over 10\% of the steps and mixed precision. The checkpoint with the best validation macro-F1 is kept. The BiLSTM is trained for 8 epochs with Adam. Every neural configuration is run with three seeds; the TF-IDF model is deterministic. The 22 runs were executed on one NVIDIA L40S GPU, at about four minutes per BERT run with three runs sharing the device.
+
+The supervision strength $\lambda$ was selected on validation data by a rule fixed in advance: among the settings within one macro-F1 point of the best, the one with the fewest validation identity false alarms is chosen. This selected $\lambda = 1$.
+
+\section{Results}
+
+\subsection{Main Comparison}
+Table~\ref{tab:main} reports all models. BERT improves macro-F1 over the classic baselines by more than three points. Rationale-guided BERT with $\lambda = 1$ obtains the best macro-F1 (68.6), the best HateCheck accuracy (62.0\%) and hateful recall (58.4\%), and the most stable results: its standard deviation over seeds is 0.3 for macro-F1 and 0.2 for HateCheck accuracy.
+
+\begin{table*}[t]
+\caption{Main results on the HateXplain test set and HateCheck (mean $\pm$ standard deviation over three seeds; TF-IDF is a single deterministic run). ``Ident.\ FA'' is the identity false-alarm rate (lower is better).}
+\label{tab:main}
+\centering
+\begin{tabular}{lccccccc}
+\toprule
+Method & Acc. & Macro-F1 & Ident.\ FA & Ident.\ FA & HateCheck & HateCheck & Rationale \\
+ & & & HateXplain (\%) & HateCheck (\%) & acc. & hateful recall & AUPRC \\
+\midrule
+TF-IDF + LR & 65.7 & 64.5 & 21.0 & 19.7 & 47.3 & 41.0 & -- \\
+BiLSTM & $66.5 \pm 0.3$ & $65.1 \pm 0.3$ & $17.7 \pm 1.8$ & $11.7 \pm 1.6$ & $38.9 \pm 1.2$ & $20.0 \pm 2.6$ & -- \\
+BERT & $69.7 \pm 0.8$ & $68.2 \pm 0.8$ & $20.3 \pm 4.3$ & $6.3 \pm 1.3$ & $58.1 \pm 3.6$ & $51.1 \pm 6.5$ & $81.8 \pm 0.8$ \\
+BERT + identity masking & $\mathbf{69.8 \pm 0.6}$ & $68.3 \pm 0.5$ & $18.0 \pm 3.0$ & $5.3 \pm 3.4$ & $58.8 \pm 4.0$ & $52.8 \pm 8.4$ & $80.1 \pm 3.9$ \\
+BERT + rationale ($\lambda{=}1$) & $69.7 \pm 0.1$ & $\mathbf{68.6 \pm 0.3}$ & $21.5 \pm 0.3$ & $\mathbf{5.2 \pm 2.3}$ & $\mathbf{62.0 \pm 0.2}$ & $\mathbf{58.4 \pm 0.6}$ & $91.8 \pm 0.1$ \\
+BERT + rationale ($\lambda{=}10$) & $68.7 \pm 0.2$ & $67.4 \pm 0.3$ & $20.7 \pm 0.7$ & $7.9 \pm 0.9$ & $58.5 \pm 1.5$ & $54.7 \pm 3.3$ & $\mathbf{92.3 \pm 0.0}$ \\
+BERT + rationale ($\lambda{=}100$) & $67.5 \pm 0.4$ & $66.0 \pm 0.6$ & $20.2 \pm 1.6$ & $6.3 \pm 0.8$ & $55.8 \pm 2.4$ & $49.8 \pm 4.8$ & $\mathbf{92.3 \pm 0.0}$ \\
+BERT + rationale + masking & $68.1 \pm 0.4$ & $67.0 \pm 0.4$ & $22.2 \pm 1.5$ & $5.8 \pm 1.7$ & $55.8 \pm 2.1$ & $50.1 \pm 4.3$ & $92.2 \pm 0.0$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Explainability}
+Fig.~\ref{fig:explain} shows the effect of rationale supervision. Agreement with human rationales rises from 81.8 to 91.8 AUPRC, and token-F1 rises from $74.3 \pm 1.0$ to $86.9 \pm 0.2$, while macro-F1 is preserved: the paired bootstrap gives a difference of $+0.40$ points with a 95\% interval of $[-0.64, +1.42]$ ($p = 0.50$). The model's attention therefore agrees closely with human rationales at no cost in classification quality.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{explain_f1.pdf}
+\caption{Rationale-guided training ($\lambda = 1$) improves agreement with human-highlighted words while preserving macro-F1. Error bars: standard deviation over three seeds.}
+\label{fig:explain}
+\end{figure}
+
+\subsection{Effect of the Supervision Strength}
+Table~\ref{tab:main} also shows the three values of $\lambda$. A light supervision signal is sufficient: $\lambda = 1$ already reaches 91.8 AUPRC, within 0.5 points of the stronger settings, and gives the best macro-F1 of the three. We therefore use $\lambda = 1$ as the recommended setting.
+
+\subsection{Identity False Alarms}
+Fig.~\ref{fig:fa} shows the false-alarm rate on harmless identity sentences in HateCheck. It falls from 19.7\% for TF-IDF and 11.7\% for the BiLSTM to 6.3\% for BERT, which indicates that contextual models rely far less on single group names. The rationale-guided model has the lowest mean rate (5.2\%), followed by identity masking (5.3\%); with 315 test sentences these two differences from plain BERT are within the bootstrap interval ($p = 0.17$ and $p = 0.13$). On the in-domain HateXplain test set, identity masking reduces false alarms by 2.29 points with a 95\% interval of $[-3.71, -0.87]$ ($p = 0.002$) and no change in macro-F1 (Table~\ref{tab:sig}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{false_alarms.pdf}
+\caption{Share of harmless identity sentences flagged on HateCheck (lower is better). Error bars: standard deviation over three seeds.}
+\label{fig:fa}
+\end{figure}
+
+\begin{table}[t]
+\caption{Paired bootstrap against plain BERT (1{,}000 resamples). $\Delta$ is the difference in points; a negative false-alarm $\Delta$ means fewer false alarms.}
+\label{tab:sig}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llcc}
+\toprule
+Method & Metric & $\Delta$ [95\% CI] & $p$ \\
+\midrule
+Rationale ($\lambda{=}1$) & Macro-F1 & $+0.40$ [$-0.64$, $+1.42$] & 0.504 \\
+ & Ident.\ FA, HateCheck & $-1.16$ [$-2.65$, $+0.43$] & 0.168 \\
+Identity masking & Macro-F1 & $+0.07$ [$-0.83$, $+1.02$] & 0.880 \\
+ & Ident.\ FA, HateXplain & $-2.29$ [$-3.71$, $-0.87$] & 0.002 \\
+ & Ident.\ FA, HateCheck & $-1.06$ [$-2.43$, $+0.32$] & 0.130 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Functional Analysis on HateCheck}
+Table~\ref{tab:func} lists the HateCheck categories in which rationale-guided training changes accuracy the most, together with the two harmless identity categories. The largest gains are on direct threats ($+24.1$ points), hate phrased as a question ($+21.9$), normative threats ($+16.9$) and hate phrased as an opinion ($+16.6$). Accuracy on harmless identity mentions remains above 93\%.
+
+\begin{table}[t]
+\caption{HateCheck accuracy (\%) by category, mean over three seeds: categories with the largest gains and the harmless identity categories.}
+\label{tab:func}
+\centering
+\begin{tabular}{lccc}
+\toprule
+Category & BERT & Rationale & Gain \\
+\midrule
+Direct threats & 50.6 & 74.7 & $+24.1$ \\
+Hate phrased as a question & 48.6 & 70.5 & $+21.9$ \\
+Normative threats & 61.4 & 78.3 & $+16.9$ \\
+Hate phrased as an opinion & 65.4 & 82.0 & $+16.6$ \\
+Negative attributes & 59.5 & 73.3 & $+13.8$ \\
+Implicit derogation & 34.8 & 47.9 & $+13.1$ \\
+\midrule
+Neutral identity mention & 98.1 & 97.4 & $-0.7$ \\
+Positive identity mention & 90.7 & 93.1 & $+2.4$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Demonstration Application}
+We built an interactive application with Gradio in which a user types a sentence and sees, for plain BERT and for the rationale-guided model side by side, the predicted class, the class probabilities and the input words shaded by attention (Fig.~\ref{fig:demo}). The application runs on a CPU and loads the seed-1 checkpoints of both models.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{demo_screenshot.png}
+\caption{The demonstration application: verdict, class probabilities and attention-highlighted words for both models.}
+\label{fig:demo}
+\end{figure}
+
+\section{Conclusion and Future Work}
+We compared classic, recurrent and transformer models for three-class hate speech detection and evaluated them on accuracy, identity false alarms and agreement with human rationales. Rationale-guided attention makes BERT's explanations substantially closer to human reasoning, improving AUPRC by ten points and token-F1 by more than twelve, while preserving macro-F1 and giving the best and most stable HateCheck accuracy among all models. Contextual modelling reduces false alarms on harmless identity sentences by a factor of three relative to TF-IDF, and identity masking yields a further significant reduction in-domain.
+
+In future work we plan to train on additional data, including examples with negation and counter-speech, to extend the evaluation to Hindi-English code-mixed posts, and to experiment with larger pre-trained models.
+
+\begin{thebibliography}{00}
+\bibitem{dixon2018} L. Dixon, J. Li, J. Sorensen, N. Thain, and L. Vasserman, ``Measuring and mitigating unintended bias in text classification,'' in \emph{Proc. AAAI/ACM Conf. AI, Ethics, and Society (AIES)}, 2018, pp. 67--73.
+\bibitem{mathew2021} B. Mathew, P. Saha, S. M. Yimam, C. Biemann, P. Goyal, and A. Mukherjee, ``HateXplain: A benchmark dataset for explainable hate speech detection,'' in \emph{Proc. AAAI Conf. Artificial Intelligence}, vol. 35, no. 17, 2021, pp. 14867--14875.
+\bibitem{rottger2021} P. R\"ottger, B. Vidgen, D. Nguyen, Z. Waseem, H. Margetts, and J. Pierrehumbert, ``HateCheck: Functional tests for hate speech detection models,'' in \emph{Proc. 59th Annu. Meeting Assoc. Computational Linguistics (ACL)}, 2021, pp. 41--58.
+\bibitem{devlin2019} J. Devlin, M.-W. Chang, K. Lee, and K. Toutanova, ``BERT: Pre-training of deep bidirectional transformers for language understanding,'' in \emph{Proc. NAACL-HLT}, 2019, pp. 4171--4186.
+\bibitem{jain2019} S. Jain and B. C. Wallace, ``Attention is not explanation,'' in \emph{Proc. NAACL-HLT}, 2019, pp. 3543--3556.
+\end{thebibliography}
+
+\end{document}
