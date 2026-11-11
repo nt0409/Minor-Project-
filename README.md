@@ -20,6 +20,10 @@ A three-class detector (hate / offensive / normal) compared across classic ML, c
 
 Full tables: [results/summary.md](results/summary.md). Paper (IEEE format): [docs/Thakur_Narayan_Dilip_MidTerm_Report.pdf](docs/Thakur_Narayan_Dilip_MidTerm_Report.pdf), LaTeX source in [docs/paper/](docs/paper/). Slides: [docs/Thakur_Narayan_Dilip_MidTerm_Presentation.pptx](docs/Thakur_Narayan_Dilip_MidTerm_Presentation.pptx). 
 
+## Demo
+
+![Demo page showing both models' verdicts with highlighted words](docs/paper/figs/demo_screenshot.png)
+
 ## Run it
 
 Use a fresh virtual environment: Gradio needs a newer `huggingface-hub` than older `transformers` versions accept, so installing into an existing environment can break imports.
