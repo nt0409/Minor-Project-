@@ -1,0 +1,102 @@
+{
+ "bert_plain": {
+  "attention": {
+   "auprc": 0.8046240443543986,
+   "token_f1": 0.727058896740219,
+   "comprehensiveness": 0.4934321981063113,
+   "sufficiency": 0.03621693753574315,
+   "identity_share": 0.28294682742149707,
+   "identity_top1": 0.6761904761904762,
+   "identity_share_flagged": 0.3439770839348629
+  },
+  "ig": {
+   "auprc": 0.7328521647059113,
+   "token_f1": 0.6531795315450643,
+   "comprehensiveness": 0.47892890000560634,
+   "sufficiency": 0.043025713145713476,
+   "identity_share": 0.41884862062336203,
+   "identity_top1": 0.5904761904761905,
+   "identity_share_flagged": 0.7548958779445464
+  },
+  "lime": {
+   "auprc": 0.8123746666667209,
+   "token_f1": 0.7402483382059762,
+   "comprehensiveness": 0.5511242634508138,
+   "sufficiency": -0.048062380711071453,
+   "identity_share": 0.4339398144471912,
+   "identity_top1": 0.6126984126984127,
+   "identity_share_flagged": 0.6004694198154028
+  },
+  "shap": {
+   "auprc": 0.8240547888928406,
+   "token_f1": 0.7692172058590544,
+   "comprehensiveness": 0.5542782642599196,
+   "sufficiency": -0.05815678155272811,
+   "identity_share": 0.34083483544387394,
+   "identity_top1": 0.44761904761904764,
+   "identity_share_flagged": 0.5341201461225445
+  },
+  "_meta": {
+   "n_posts": 150,
+   "n_hatecheck": 315,
+   "n_flagged": 22,
+   "seconds": 9773.3
+  },
+  "identity_occlusion": {
+   "n": 315,
+   "mean_flag_score": 0.1899886429309845,
+   "mean_drop": 0.10599587857723236,
+   "share_drop_gt_10pts": 0.29523809523809524
+  }
+ },
+ "bert_rationale_lam1": {
+  "attention": {
+   "auprc": 0.9112809793801845,
+   "token_f1": 0.8565122347856622,
+   "comprehensiveness": 0.5349342675146181,
+   "sufficiency": 0.03743719173304271,
+   "identity_share": 0.31739662358608445,
+   "identity_top1": 0.819047619047619,
+   "identity_share_flagged": 0.2730942351810615
+  },
+  "ig": {
+   "auprc": 0.7899233550179396,
+   "token_f1": 0.7154708420863748,
+   "comprehensiveness": 0.5219484275827805,
+   "sufficiency": 0.04041011065654554,
+   "identity_share": 0.6402349714425705,
+   "identity_top1": 0.8095238095238095,
+   "identity_share_flagged": 0.8753203051353805
+  },
+  "lime": {
+   "auprc": 0.8160393255187836,
+   "token_f1": 0.7444338050493378,
+   "comprehensiveness": 0.5767369678554436,
+   "sufficiency": -0.019406943144955828,
+   "identity_share": 0.5482258620919056,
+   "identity_top1": 0.8825396825396825,
+   "identity_share_flagged": 0.6655758628653348
+  },
+  "shap": {
+   "auprc": 0.8130163478159169,
+   "token_f1": 0.7466313609047883,
+   "comprehensiveness": 0.5797995937056839,
+   "sufficiency": -0.024607808338429703,
+   "identity_share": 0.6270396843682404,
+   "identity_top1": 0.8380952380952381,
+   "identity_share_flagged": 0.6762326629161712
+  },
+  "_meta": {
+   "n_posts": 150,
+   "n_hatecheck": 315,
+   "n_flagged": 15,
+   "seconds": 6057.4
+  },
+  "identity_occlusion": {
+   "n": 315,
+   "mean_flag_score": 0.18345215916633606,
+   "mean_drop": 0.13118600845336914,
+   "share_drop_gt_10pts": 0.4126984126984127
+  }
+ }
+}

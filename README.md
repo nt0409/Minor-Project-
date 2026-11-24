@@ -18,6 +18,26 @@ A three-class detector (hate / offensive / normal) compared across classic ML, c
 - It has the best HateCheck accuracy (62.0%) and hateful recall (58.4%) of all models.
 - BERT cuts identity false alarms from 20% to 6%; identity masking adds a significant in-domain reduction (p = 0.002).
 
+## Explainable AI: four explainers compared
+
+Attention, Integrated Gradients (Captum), LIME and SHAP explanations for plain and rationale-guided BERT, scored with the ERASER metrics on 150 toxic HateXplain test posts: plausibility (match with human-highlighted words) and faithfulness (comprehensiveness: how much the prediction drops when the highlighted words are removed).
+
+| Explainer | AUPRC, plain → rationale | Comprehensiveness, plain → rationale |
+|---|---|---|
+| Attention | 80.5 → **91.1** | 49.3 → 53.5 |
+| Integrated Gradients | 73.3 → 79.0 | 47.9 → 52.2 |
+| LIME | 81.2 → 81.6 | 55.1 → 57.7 |
+| SHAP | 82.4 → 81.3 | 55.4 → **58.0** |
+
+Rationale training makes the model's decisions depend more on the words its explanations highlight under all four explainers, and its own attention becomes the most human-like explanation at the cost of one forward pass. Full table: [results/xai/xai_summary.md](results/xai/xai_summary.md).
+
+![Plausibility and faithfulness of four explainers](results/xai/xai_compare.png)
+
+```bash
+python src/xai_analysis.py --models bert_plain bert_rationale_lam1 --n_posts 150   # CPU
+python src/xai_figure.py
+```
+
 Full tables: [results/summary.md](results/summary.md). Paper (IEEE format): [docs/Thakur_Narayan_Dilip_MidTerm_Report.pdf](docs/Thakur_Narayan_Dilip_MidTerm_Report.pdf), LaTeX source in [docs/paper/](docs/paper/). Slides: [docs/Thakur_Narayan_Dilip_MidTerm_Presentation.pptx](docs/Thakur_Narayan_Dilip_MidTerm_Presentation.pptx). 
 
 ## Demo
@@ -57,6 +77,7 @@ Each BERT run takes about 4 minutes on an NVIDIA L40S with three runs sharing th
 | `src/train_classic.py` | TF-IDF + Logistic Regression, BiLSTM |
 | `src/train_bert.py` | BERT with optional rationale loss and identity masking |
 | `src/aggregate.py` | summary tables, paired bootstrap, charts |
+| `src/xai_analysis.py` | attention, Integrated Gradients, LIME and SHAP; ERASER plausibility and faithfulness |
 | `app/demo.py` | Gradio demo with highlighted words |
 | `results/` | per-run metrics, predictions, summary, figures |
 

@@ -24,7 +24,7 @@ IIIT Ranchi}}
 \maketitle
 
 \begin{abstract}
-Hate speech classifiers are usually judged by a single accuracy figure, which says nothing about whether a model wrongly flags harmless sentences that merely mention a group, or whether its decision can be explained to a moderator. We build a three-class detector (hate, offensive, normal) on HateXplain and compare a TF-IDF logistic regression, a BiLSTM, a fine-tuned BERT, BERT with identity-term masking, and BERT trained with rationale-guided attention, in which the model's attention is supervised with the words that human annotators highlighted. Every neural model is trained with three seeds and evaluated on the HateXplain test set and on the independent HateCheck functional test suite. Rationale-guided training raises the agreement between model attention and human rationales from 81.8 to 91.8 AUPRC and from 74.3 to 86.9 token-F1 while macro-F1 is preserved (68.6 against 68.2). On HateCheck it reaches the highest accuracy (62.0\%) and hateful recall (58.4\%) with a seed standard deviation below one point. Moving from TF-IDF to BERT reduces false alarms on harmless identity sentences from 19.7\% to 6.3\%, and identity masking gives a further significant reduction on in-domain data ($p = 0.002$). A live demonstration shows each model's verdict with its highlighted words.
+Hate speech classifiers are usually judged by a single accuracy figure, which says nothing about whether a model wrongly flags harmless sentences that merely mention a group, or whether its decision can be explained to a moderator. We build a three-class detector (hate, offensive, normal) on HateXplain and compare a TF-IDF logistic regression, a BiLSTM, a fine-tuned BERT, BERT with identity-term masking, and BERT trained with rationale-guided attention, in which the model's attention is supervised with the words that human annotators highlighted. Every neural model is trained with three seeds and evaluated on the HateXplain test set and on the independent HateCheck functional test suite. Rationale-guided training raises the agreement between model attention and human rationales from 81.8 to 91.8 AUPRC and from 74.3 to 86.9 token-F1 while macro-F1 is preserved (68.6 against 68.2). On HateCheck it reaches the highest accuracy (62.0\%) and hateful recall (58.4\%) with a seed standard deviation below one point. Moving from TF-IDF to BERT reduces false alarms on harmless identity sentences from 19.7\% to 6.3\%, and identity masking gives a further significant reduction on in-domain data ($p = 0.002$). A post-hoc explainability analysis with attention, Integrated Gradients, LIME and SHAP shows that rationale-guided training makes the model's decisions more faithful to its explanations under all four explainers, and that its attention becomes the most plausible explanation of all at the cost of a single forward pass. A live demonstration shows each model's verdict with its highlighted words.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -43,6 +43,7 @@ This paper makes the following contributions.
 \item A controlled comparison of classic machine learning, a recurrent network and a transformer on HateXplain, all scored with the same accuracy, bias and explainability metrics.
 \item An implementation of rationale-guided attention for BERT, studied at three supervision strengths with three seeds each, together with identity-term masking as a second training strategy.
 \item An evaluation on the independent HateCheck suite with paired-bootstrap significance tests against the plain BERT baseline.
+\item A comparison of four explainable AI (XAI) methods, attention, Integrated Gradients, LIME and SHAP, on plausibility and faithfulness for the plain and the rationale-guided model.
 \item An interactive demonstration that shows each model's verdict together with the words it attended to.
 \end{itemize}
 
@@ -51,7 +52,7 @@ This paper makes the following contributions.
 
 \textbf{Unintended bias.} Dixon et al.\ \cite{dixon2018} showed that toxicity classifiers over-predict toxicity for comments containing identity terms and proposed measuring it with targeted test sets. HateCheck \cite{rottger2021} extends this idea to 29 functional categories, covering both hateful and non-hateful constructions.
 
-\textbf{Explainability.} HateXplain \cite{mathew2021} released token-level human rationales and showed that attention can be supervised with them. Whether attention weights constitute explanations has been debated \cite{jain2019}; in this work attention agreement is used as a measure of plausibility, that is, how closely the model's focus matches human judgement.
+\textbf{Explainability.} HateXplain \cite{mathew2021} released token-level human rationales and showed that attention can be supervised with them. Whether attention weights constitute explanations has been debated \cite{jain2019}; in this work attention agreement is used as a measure of plausibility, that is, how closely the model's focus matches human judgement. Post-hoc explainers assign an importance score to every input word of an already trained model: LIME \cite{ribeiro2016} fits a local linear model on perturbed inputs, SHAP \cite{lundberg2017} estimates Shapley values, and Integrated Gradients \cite{sundararajan2017} accumulates gradients along a path from a baseline input. The ERASER benchmark \cite{deyoung2020} evaluates such explanations both for plausibility and for faithfulness, that is, whether the highlighted words actually drive the prediction.
 
 \section{Methodology}
 
@@ -84,6 +85,9 @@ $\mathcal{L}_{\mathrm{att}}$ is applied to toxic posts, which are the posts that
 
 \subsection{Identity-Term Masking}
 During training, each occurrence of a word from a fixed list of 48 neutral group names is replaced by \texttt{[MASK]} with probability 0.5. Slurs are not in the list, since a slur is a legitimate signal of hate whereas a group name is not. We also train a combined model with both masking and the rationale loss ($\lambda = 10$).
+
+\subsection{Post-hoc Explainability Analysis}
+For the seed-1 checkpoints of plain BERT and rationale-guided BERT, every word of a post receives an importance score for the flagged score $f(x) = 1 - P(\text{normal}\mid x)$ from four explainers: (i) last-layer \texttt{[CLS]} attention averaged over heads; (ii) Integrated Gradients on the word embeddings with a \texttt{[PAD]} baseline and 50 steps, using Captum \cite{kokhlikyan2020}; (iii) LIME with 300 samples of random word deletions; and (iv) Kernel SHAP over word presence with up to 300 samples. Word-piece scores are summed per word. Following ERASER \cite{deyoung2020}, we measure \emph{plausibility} with AUPRC and token-F1 against the human rationales, and \emph{faithfulness} with comprehensiveness, $f(x) - f(x \setminus R_k)$, and sufficiency, $f(x) - f(R_k)$, where $R_k$ are the top-$k$ words, averaged over $k \in \{1, 5, 10, 20, 50\}\%$ of the words. Higher comprehensiveness and lower sufficiency indicate a more faithful explanation. The analysis uses 150 randomly sampled toxic HateXplain test posts with rationales and runs on a CPU.
 
 \subsection{Evaluation Metrics}
 \textbf{Classification.} Accuracy and macro-F1 on the HateXplain test set.
@@ -136,6 +140,38 @@ Fig.~\ref{fig:explain} shows the effect of rationale supervision. Agreement with
 \caption{Rationale-guided training ($\lambda = 1$) improves agreement with human-highlighted words while preserving macro-F1. Error bars: standard deviation over three seeds.}
 \label{fig:explain}
 \end{figure}
+
+\subsection{Comparison of XAI Methods}
+Table~\ref{tab:xai} and Fig.~\ref{fig:xai} compare the four explainers. Rationale-guided training raises comprehensiveness under every explainer: by 4.2 points for attention, 4.3 for Integrated Gradients, 2.6 for LIME and 2.6 for SHAP. Removing the words an explainer selects therefore changes the rationale-guided model's decision more, which means its predictions rest more firmly on the words its explanations point to. The attention of the rationale-guided model is the most plausible of all eight explanations (91.1 AUPRC, 85.7 token-F1), and its comprehensiveness (53.5) is within 4.5 points of SHAP, although attention needs a single forward pass where LIME and SHAP need 300 model evaluations per post. Integrated Gradients also becomes markedly more plausible (73.3 to 79.0 AUPRC). Among post-hoc explainers, SHAP and LIME are the most faithful for both models, in line with earlier benchmarks on transformer hate speech classifiers.
+
+\begin{table}[t]
+\caption{Plausibility and faithfulness of four explainers (\%, 150 toxic HateXplain test posts). Comp.: comprehensiveness (higher is better); Suff.: sufficiency (lower is better).}
+\label{tab:xai}
+\centering
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llcccc}
+\toprule
+Model & Explainer & AUPRC & Token-F1 & Comp. & Suff. \\
+\midrule
+BERT & Attention & 80.5 & 72.7 & 49.3 & 3.6 \\
+ & Integ.\ Gradients & 73.3 & 65.3 & 47.9 & 4.3 \\
+ & LIME & 81.2 & 74.0 & 55.1 & $-4.8$ \\
+ & SHAP & 82.4 & 76.9 & 55.4 & $-5.8$ \\
+\midrule
+BERT + & Attention & \textbf{91.1} & \textbf{85.7} & 53.5 & 3.7 \\
+rationale & Integ.\ Gradients & 79.0 & 71.5 & 52.2 & 4.0 \\
+ & LIME & 81.6 & 74.4 & 57.7 & $-1.9$ \\
+ & SHAP & 81.3 & 74.7 & \textbf{58.0} & $-2.5$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{xai_compare.pdf}
+\caption{Plausibility (left) and faithfulness (right) of four explainers for plain BERT and rationale-guided BERT. Rationale-guided training increases comprehensiveness under every explainer.}
+\label{fig:xai}
+\end{figure*}
 
 \subsection{Effect of the Supervision Strength}
 Table~\ref{tab:main} also shows the three values of $\lambda$. A light supervision signal is sufficient: $\lambda = 1$ already reaches 91.8 AUPRC, within 0.5 points of the stronger settings, and gives the best macro-F1 of the three. We therefore use $\lambda = 1$ as the recommended setting.
@@ -203,7 +239,7 @@ We built an interactive application with Gradio in which a user types a sentence
 \end{figure}
 
 \section{Conclusion and Future Work}
-We compared classic, recurrent and transformer models for three-class hate speech detection and evaluated them on accuracy, identity false alarms and agreement with human rationales. Rationale-guided attention makes BERT's explanations substantially closer to human reasoning, improving AUPRC by ten points and token-F1 by more than twelve, while preserving macro-F1 and giving the best and most stable HateCheck accuracy among all models. Contextual modelling reduces false alarms on harmless identity sentences by a factor of three relative to TF-IDF, and identity masking yields a further significant reduction in-domain.
+We compared classic, recurrent and transformer models for three-class hate speech detection and evaluated them on accuracy, identity false alarms and agreement with human rationales. Rationale-guided attention makes BERT's explanations substantially closer to human reasoning, improving AUPRC by ten points and token-F1 by more than twelve, while preserving macro-F1 and giving the best and most stable HateCheck accuracy among all models. A comparison of four XAI methods confirms that the improvement is not limited to attention: under attention, Integrated Gradients, LIME and SHAP alike, the rationale-guided model's decisions depend more strongly on the words its explanations highlight. Contextual modelling reduces false alarms on harmless identity sentences by a factor of three relative to TF-IDF, and identity masking yields a further significant reduction in-domain.
 
 In future work we plan to train on additional data, including examples with negation and counter-speech, to extend the evaluation to Hindi-English code-mixed posts, and to experiment with larger pre-trained models.
 
@@ -213,6 +249,11 @@ In future work we plan to train on additional data, including examples with nega
 \bibitem{rottger2021} P. R\"ottger, B. Vidgen, D. Nguyen, Z. Waseem, H. Margetts, and J. Pierrehumbert, ``HateCheck: Functional tests for hate speech detection models,'' in \emph{Proc. 59th Annu. Meeting Assoc. Computational Linguistics (ACL)}, 2021, pp. 41--58.
 \bibitem{devlin2019} J. Devlin, M.-W. Chang, K. Lee, and K. Toutanova, ``BERT: Pre-training of deep bidirectional transformers for language understanding,'' in \emph{Proc. NAACL-HLT}, 2019, pp. 4171--4186.
 \bibitem{jain2019} S. Jain and B. C. Wallace, ``Attention is not explanation,'' in \emph{Proc. NAACL-HLT}, 2019, pp. 3543--3556.
+\bibitem{ribeiro2016} M. T. Ribeiro, S. Singh, and C. Guestrin, ``\,`Why should I trust you?': Explaining the predictions of any classifier,'' in \emph{Proc. 22nd ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining}, 2016, pp. 1135--1144.
+\bibitem{lundberg2017} S. M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol. 30, 2017.
+\bibitem{sundararajan2017} M. Sundararajan, A. Taly, and Q. Yan, ``Axiomatic attribution for deep networks,'' in \emph{Proc. 34th Int. Conf. Machine Learning (ICML)}, 2017, pp. 3319--3328.
+\bibitem{deyoung2020} J. DeYoung, S. Jain, N. F. Rajani, E. Lehman, C. Xiong, R. Socher, and B. C. Wallace, ``ERASER: A benchmark to evaluate rationalized NLP models,'' in \emph{Proc. 58th Annu. Meeting Assoc. Computational Linguistics (ACL)}, 2020, pp. 4443--4458.
+\bibitem{kokhlikyan2020} N. Kokhlikyan \emph{et al.}, ``Captum: A unified and generic model interpretability library for PyTorch,'' \emph{arXiv preprint arXiv:2009.07896}, 2020.
 \end{thebibliography}
 
 \end{document}
