@@ -1,259 +1,312 @@
 \documentclass[conference]{IEEEtran}
 \usepackage{iftex}
-\ifPDFTeX\else\usepackage{fontspec}\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]\setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]\fi % Times with XeLaTeX/Tectonic; pdfLaTeX keeps IEEEtran's default
+\ifPDFTeX\else\usepackage{fontspec}\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]\fi
 \usepackage{cite}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{adjustbox}
 \usepackage{url}
 \graphicspath{{figs/}}
 
 \begin{document}
 
-\title{Rationale-Guided Attention for Explainable Hate Speech Detection: A Comparative Study with Identity-Term Stress Testing}
+\title{QR-BERT: A Rationale-Guided Hybrid Quantum-Classical Transformer for Explainable and Fair Hate Speech Detection}
 
 \author{\IEEEauthorblockN{Thakur Narayan Dilip}
-\IEEEauthorblockA{Roll No. 2023UG3011\\{}
-B.Tech CSE (DSAI), IIIT Ranchi\\{}
-11 November 2026}
+\IEEEauthorblockA{B.Tech CSE (DSAI), Roll No. 2023UG3011\\{}
+Indian Institute of Information Technology Ranchi\\{}
+Ranchi, India}
 \and
 \IEEEauthorblockN{Dr. Kirti Kumari}
-\IEEEauthorblockA{Supervisor\\{}
-IIIT Ranchi}}
+\IEEEauthorblockA{Department of Computer Science and Engineering\\{}
+Indian Institute of Information Technology Ranchi\\{}
+Ranchi, India}}
 
 \maketitle
 
 \begin{abstract}
-Hate speech classifiers are usually judged by a single accuracy figure, which says nothing about whether a model wrongly flags harmless sentences that merely mention a group, or whether its decision can be explained to a moderator. We build a three-class detector (hate, offensive, normal) on HateXplain and compare a TF-IDF logistic regression, a BiLSTM, a fine-tuned BERT, BERT with identity-term masking, and BERT trained with rationale-guided attention, in which the model's attention is supervised with the words that human annotators highlighted. Every neural model is trained with three seeds and evaluated on the HateXplain test set and on the independent HateCheck functional test suite. Rationale-guided training raises the agreement between model attention and human rationales from 81.8 to 91.8 AUPRC and from 74.3 to 86.9 token-F1 while macro-F1 is preserved (68.6 against 68.2). On HateCheck it reaches the highest accuracy (62.0\%) and hateful recall (58.4\%) with a seed standard deviation below one point. Moving from TF-IDF to BERT reduces false alarms on harmless identity sentences from 19.7\% to 6.3\%, and identity masking gives a further significant reduction on in-domain data ($p = 0.002$). A post-hoc explainability analysis with attention, Integrated Gradients, LIME and SHAP shows that rationale-guided training makes the model's decisions more faithful to its explanations under all four explainers, and that its attention becomes the most plausible explanation of all at the cost of a single forward pass. A live demonstration shows each model's verdict with its highlighted words.
+Hate speech detectors are usually reported with a single accuracy figure, which does not show whether a model can explain its decisions or whether it wrongly flags harmless sentences that mention an identity group. At the same time, hybrid quantum-classical models are being proposed for text classification, but they have not been studied for explainability or bias. We propose QR-BERT, a rationale-guided hybrid quantum-classical transformer. A BERT encoder is fine-tuned on HateXplain with an auxiliary loss that aligns its attention with the words human annotators marked as the reason for their label. Its sentence representation is then compressed to eight rotation angles and classified by an eight-qubit variational quantum circuit with 72 trainable parameters. We compare the quantum head with a classical head of exactly the same size and with a linear head, on two encoders and three seeds, and evaluate on the HateXplain test set and the HateCheck functional test suite. QR-BERT reaches 68.4 macro-F1, on par with the parameter-matched classical head (67.8) and the linear head (68.3). Its false-alarm rate on harmless identity sentences is 5.3\%, compared with 8.3\% for the same head on a plain BERT encoder. The trained circuit keeps 68.4 macro-F1 with 100 measurement shots and 69.0 under depolarizing noise with $p = 0.01$. Attention, Integrated Gradients, LIME and SHAP explanations computed through the circuit agree with human rationales at up to 91.1 AUPRC. We also report a comparative survey of explainability, large language model prompting, federated and continual learning, cyberbullying and quantum methods for abusive language.
 \end{abstract}
 
 \begin{IEEEkeywords}
-hate speech detection, explainable AI, rationale supervision, attention, BERT, unintended bias, HateXplain, HateCheck
+hate speech detection, quantum machine learning, variational quantum circuit, explainable AI, rationale supervision, unintended bias, HateXplain, HateCheck
 \end{IEEEkeywords}
 
 \section{Introduction}
-Automatic hate speech detection is now a standard component of content moderation. Most systems are reported with accuracy or F1 on a held-out split of their own training corpus. Two properties that matter in deployment are not captured by that number.
 
-The first is \emph{unintended identity bias}. Group names such as ``Muslim'', ``gay'' or ``Black'' occur frequently in hateful posts, so a classifier can learn to treat the group name itself as evidence of hate and then flag harmless sentences such as ``I am a proud gay man'' \cite{dixon2018}. The second is \emph{explainability}: a moderator who sees only a label cannot check why a post was flagged.
+Automatic hate speech detection is part of content moderation on every large platform. Most systems are reported with accuracy or F1 on a held-out split of their own corpus. Two properties that matter in practice are not captured by that number. The first is unintended identity bias: group names such as ``Muslim'' or ``gay'' occur often in hateful posts, so a classifier can learn to treat the group name itself as evidence of hate \cite{dixon2018,kennedy2020}. The second is explainability: a moderator who sees only a label cannot check why a post was flagged \cite{mathew2021}.
 
-HateXplain \cite{mathew2021} provides, for every toxic post, the words that human annotators marked as the reason for their label. This makes it possible to train a model not only on what to predict but also on where to look. HateCheck \cite{rottger2021} provides hand-written functional tests, including harmless sentences that mention identity groups, which allow bias to be measured independently of the training distribution.
+Recent work has moved in several directions. Large language models (LLMs) are prompted to detect and explain hate \cite{roy2023,yang2023}, federated and continual learning address privacy and changing language \cite{gala2023,qian2021}, and hybrid quantum-classical networks have been applied to text classification \cite{mari2020,lorenz2023,li2024qsann}. Two recent studies apply variational quantum circuits (VQCs) to hate speech and cyberbullying \cite{orts2026,qbertox2025}. Neither uses human rationales, tests identity bias, measures the quality of word-level explanations, or examines the effect of measurement shots and hardware noise.
 
-This paper makes the following contributions.
+This paper studies these questions together. Our contributions are:
+
 \begin{itemize}
-\item A controlled comparison of classic machine learning, a recurrent network and a transformer on HateXplain, all scored with the same accuracy, bias and explainability metrics.
-\item An implementation of rationale-guided attention for BERT, studied at three supervision strengths with three seeds each, together with identity-term masking as a second training strategy.
-\item An evaluation on the independent HateCheck suite with paired-bootstrap significance tests against the plain BERT baseline.
-\item A comparison of four explainable AI (XAI) methods, attention, Integrated Gradients, LIME and SHAP, on plausibility and faithfulness for the plain and the rationale-guided model.
-\item An interactive demonstration that shows each model's verdict together with the words it attended to.
+
+\item A comparative survey of 87 works on hate speech detection across seven research lines (base task and bias, explainability, LLM prompting, federated and continual learning, quantum NLP, cyberbullying and earlier surveys), restricted to SCIE journals and CORE A*, A and B conferences.
+
+\item QR-BERT, which combines a BERT encoder trained with rationale-guided attention and an eight-qubit VQC classifier, compared with a parameter-matched classical head and a linear head on two encoders and three seeds.
+
+\item An evaluation on HateXplain and on the HateCheck functional tests, including the false-alarm rate on harmless identity sentences.
+
+\item Word-level explanations computed through the quantum circuit with attention, Integrated Gradients, LIME and SHAP, scored for plausibility and faithfulness.
+
+\item A study of finite measurement shots, depolarizing noise, and circuit width and depth.
+
 \end{itemize}
 
 \section{Related Work}
-\textbf{Hate speech detection.} Early systems used bag-of-words features with linear classifiers; recurrent networks and, later, pre-trained transformers such as BERT \cite{devlin2019} improved accuracy by modelling context.
 
-\textbf{Unintended bias.} Dixon et al.\ \cite{dixon2018} showed that toxicity classifiers over-predict toxicity for comments containing identity terms and proposed measuring it with targeted test sets. HateCheck \cite{rottger2021} extends this idea to 29 functional categories, covering both hateful and non-hateful constructions.
+\textbf{Rationales and bias.} HateXplain \cite{mathew2021} released token-level human rationales and trained BERT with attention supervision, reaching 68.7 macro-F1. Kim et al. \cite{kim2022} pre-trained BERT to predict masked rationales, and Eilertsen et al. \cite{eilertsen2026} supervised attention towards rationales with a rational-attention loss. Dixon et al. \cite{dixon2018} and Kennedy et al. \cite{kennedy2020} showed that toxicity classifiers over-predict hate for posts that mention identity groups. HateCheck \cite{rottger2021} provides 3,728 hand-written functional tests that measure this behaviour outside the training distribution.
 
-\textbf{Explainability.} HateXplain \cite{mathew2021} released token-level human rationales and showed that attention can be supervised with them. Whether attention weights constitute explanations has been debated \cite{jain2019}; in this work attention agreement is used as a measure of plausibility, that is, how closely the model's focus matches human judgement. Post-hoc explainers assign an importance score to every input word of an already trained model: LIME \cite{ribeiro2016} fits a local linear model on perturbed inputs, SHAP \cite{lundberg2017} estimates Shapley values, and Integrated Gradients \cite{sundararajan2017} accumulates gradients along a path from a baseline input. The ERASER benchmark \cite{deyoung2020} evaluates such explanations both for plausibility and for faithfulness, that is, whether the highlighted words actually drive the prediction.
+\textbf{Explainability.} LIME \cite{ribeiro2016}, SHAP \cite{lundberg2017} and Integrated Gradients \cite{sundararajan2017} assign an importance score to each input word. ERASER \cite{deyoung2020} scores such explanations for plausibility (agreement with humans) and faithfulness (whether the highlighted words drive the prediction). LLM explanations are fluent but can mislead moderators \cite{wang2023}.
 
-\section{Methodology}
+\textbf{Federated, continual and LLM-based detection.} Gala et al. \cite{gala2023} and Singh and Thakur \cite{singh2024} trained hate speech models with federated learning; Qian et al. \cite{qian2021} proposed lifelong hate speech classification. Zero-shot LLMs still trail fine-tuned encoders on offensive-language benchmarks \cite{zampieri2023} and show functional failures on HateCheck \cite{das2024}. None of these studies measures word-level explanation quality.
+
+\textbf{Quantum NLP.} Mari et al. \cite{mari2020} placed a ``dressed'' quantum circuit on top of a pre-trained classical network. Quantum text models have been run on IBM hardware \cite{lorenz2023} and combined with self-attention \cite{li2024qsann}. Orts et al. \cite{orts2026} used a five-qubit VQC on a BiGRU encoder for Spanish hate speech, and QBERTox \cite{qbertox2025} added a VQC to BERT for Hinglish cyberbullying. Explainability for quantum models has so far explained gates \cite{heese2025} rather than words. Table~\ref{tab:prior} summarises the closest work.
+
+\begin{table}[t]
+\caption{Closest prior work and this study}
+\label{tab:prior}
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\columnwidth}\begin{tabular}{lccccc}
+\toprule
+Work & Quantum & Rationales & Word XAI & HateCheck & Noise \\
+\midrule
+Mathew et al. \cite{mathew2021} & -- & \checkmark & \checkmark & -- & -- \\
+Kim et al. \cite{kim2022} & -- & \checkmark & \checkmark & -- & -- \\
+Das et al. \cite{das2024} & -- & -- & -- & \checkmark & -- \\
+Orts et al. \cite{orts2026} & \checkmark & -- & -- & -- & -- \\
+QBERTox \cite{qbertox2025} & \checkmark & -- & partial & -- & -- \\
+This work & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\section{Method}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{q_architecture.pdf}
+\caption{QR-BERT. Stage 1 fine-tunes BERT with rationale-guided attention; stage 2 trains a hybrid quantum-classical head on the frozen pooled representation.}
+\label{fig:arch}
+\end{figure*}
 
 \subsection{Task and Data}
-Each post is classified as \emph{normal}, \emph{offensive} or \emph{hate speech}. We use the official HateXplain split with 15{,}383 training, 1{,}922 validation and 1{,}924 test posts collected from Twitter and Gab. The label is the majority vote of three annotators. For a toxic post with tokens $w_1,\dots,w_n$, the rationale $r_i \in [0,1]$ is the fraction of annotators who highlighted $w_i$.
 
-HateCheck contains 3{,}728 test sentences in 29 categories and is used only for evaluation.
+Each post $x = (w_1, \dots, w_n)$ is labelled normal, offensive or hate. HateXplain \cite{mathew2021} contains 20,148 posts from Twitter and Gab with the official split of 15,383 / 1,922 / 1,924; each toxic post carries the words marked by three annotators, and a word is treated as a rationale when at least half of them marked it. HateCheck \cite{rottger2021} is used only for testing; it contains 3,728 sentences in 29 functional categories, of which 315 are harmless sentences that mention an identity group.
 
-\subsection{Baselines}
-\textbf{TF-IDF + LR.} Word unigrams and bigrams with sublinear term frequency, classified by logistic regression with balanced class weights.
+\subsection{Stage 1: Rationale-Guided Encoder}
 
-\textbf{BiLSTM.} 200-dimensional embeddings trained from scratch, one bidirectional LSTM layer with 128 hidden units per direction, max-pooling over time and a linear output layer.
+BERT-base \cite{devlin2019} is fine-tuned with the loss
 
-\textbf{BERT.} \texttt{bert-base-uncased} with a three-way classification head, fine-tuned with cross-entropy loss $\mathcal{L}_{\mathrm{CE}}$.
-
-\subsection{Rationale-Guided Attention}
-Let $a_j$ be the attention from the \texttt{[CLS]} token to word-piece $j$ in the last encoder layer, averaged over heads, so that $\sum_j a_j = 1$. The word-level rationale is copied to every word-piece of that word and normalised into a target distribution
 \begin{equation}
-\hat{r}_j = \frac{r_{\omega(j)}}{\sum_k r_{\omega(k)}},
+\mathcal{L} = \mathcal{L}_{\mathrm{CE}} + \lambda\,\mathcal{L}_{\mathrm{att}},\qquad
+\mathcal{L}_{\mathrm{att}} = -\sum_{j} \tilde r_j \log a_j ,
 \end{equation}
-where $\omega(j)$ is the word that word-piece $j$ belongs to. The attention loss is the cross-entropy between the target and the model's attention,
+
+where $a_j$ is the attention of the [CLS] token on word $j$ in the last layer, averaged over heads, and $\tilde r$ is the human rationale normalised to sum to one. We use $\lambda = 1$, selected on the validation set among $\{1, 10, 100\}$. A plain BERT ($\lambda = 0$) serves as the second encoder.
+
+\subsection{Stage 2: Hybrid Quantum-Classical Head}
+
+The pooled representation $h \in \mathbb{R}^{768}$ of the frozen encoder is projected to $n_q = 8$ values and mapped to rotation angles
+
 \begin{equation}
-\mathcal{L}_{\mathrm{att}} = -\sum_j \hat{r}_j \log a_j ,
+\theta = \tfrac{\pi}{2}\tanh\big(\mathrm{BN}(W h + b)\big), \qquad W \in \mathbb{R}^{8 \times 768},
 \end{equation}
-and the training objective is
+
+where BN standardises each value with batch statistics and has no trainable parameters. Without it, most angles saturate and the circuit receives little information. The angles are loaded with $R_Y$ rotations, followed by $L = 3$ strongly entangling layers, each applying a general rotation $R(\phi)$ to every qubit and a ring of CNOT gates:
+
 \begin{equation}
-\mathcal{L} = \mathcal{L}_{\mathrm{CE}} + \lambda\, \mathcal{L}_{\mathrm{att}} .
+|\psi(\theta,\phi)\rangle = \prod_{\ell=1}^{L} U_\ell(\phi_\ell) \bigotimes_{k=1}^{8} R_Y(\theta_k)\,|0\rangle^{\otimes 8}.
 \end{equation}
-$\mathcal{L}_{\mathrm{att}}$ is applied to toxic posts, which are the posts that carry rationales. We study $\lambda \in \{1, 10, 100\}$.
 
-\subsection{Identity-Term Masking}
-During training, each occurrence of a word from a fixed list of 48 neutral group names is replaced by \texttt{[MASK]} with probability 0.5. Slurs are not in the list, since a slur is a legitimate signal of hate whereas a group name is not. We also train a combined model with both masking and the rationale loss ($\lambda = 10$).
-
-\subsection{Post-hoc Explainability Analysis}
-For the seed-1 checkpoints of plain BERT and rationale-guided BERT, every word of a post receives an importance score for the flagged score $f(x) = 1 - P(\text{normal}\mid x)$ from four explainers: (i) last-layer \texttt{[CLS]} attention averaged over heads; (ii) Integrated Gradients on the word embeddings with a \texttt{[PAD]} baseline and 50 steps, using Captum \cite{kokhlikyan2020}; (iii) LIME with 300 samples of random word deletions; and (iv) Kernel SHAP over word presence with up to 300 samples. Word-piece scores are summed per word. Following ERASER \cite{deyoung2020}, we measure \emph{plausibility} with AUPRC and token-F1 against the human rationales, and \emph{faithfulness} with comprehensiveness, $f(x) - f(x \setminus R_k)$, and sufficiency, $f(x) - f(R_k)$, where $R_k$ are the top-$k$ words, averaged over $k \in \{1, 5, 10, 20, 50\}\%$ of the words. Higher comprehensiveness and lower sufficiency indicate a more faithful explanation. The analysis uses 150 randomly sampled toxic HateXplain test posts with rationales and runs on a CPU.
-
-\subsection{Evaluation Metrics}
-\textbf{Classification.} Accuracy and macro-F1 on the HateXplain test set.
-
-\textbf{Identity false alarms.} (i) On HateXplain: the share of test posts labelled normal that contain an identity term ($n = 423$) and are predicted offensive or hate. (ii) On HateCheck: the share of the 315 sentences in the ``neutral identity'' and ``positive identity'' categories that are predicted offensive or hate.
-
-\textbf{HateCheck accuracy and hateful recall.} A sentence counts as flagged when the prediction is not \emph{normal}.
-
-\textbf{Explainability.} For toxic test posts, a word is a human-rationale word when at least half of the annotators highlighted it. We report the area under the precision-recall curve (AUPRC) of the model's per-word attention against these labels, and token-F1 between the human words and the model's top-$k$ words, where $k$ is the number of human words.
-
-\textbf{Significance.} Paired bootstrap with 1{,}000 resamples against plain BERT, each metric averaged over the three seeds, with a 95\% percentile interval and a two-sided $p$-value.
-
-\section{Experimental Setup}
-All BERT variants are trained for 4 epochs with AdamW, learning rate $2\times10^{-5}$, batch size 32, maximum length 96 tokens, linear warm-up over 10\% of the steps and mixed precision. The checkpoint with the best validation macro-F1 is kept. The BiLSTM is trained for 8 epochs with Adam. Every neural configuration is run with three seeds; the TF-IDF model is deterministic. The 22 runs were executed on one NVIDIA L40S GPU, at about four minutes per BERT run with three runs sharing the device.
-
-The supervision strength $\lambda$ was selected on validation data by a rule fixed in advance: among the settings within one macro-F1 point of the best, the one with the fewest validation identity false alarms is chosen. This selected $\lambda = 1$.
-
-\section{Results}
-
-\subsection{Main Comparison}
-Table~\ref{tab:main} reports all models. BERT improves macro-F1 over the classic baselines by more than three points. Rationale-guided BERT with $\lambda = 1$ obtains the best macro-F1 (68.6), the best HateCheck accuracy (62.0\%) and hateful recall (58.4\%), and the most stable results: its standard deviation over seeds is 0.3 for macro-F1 and 0.2 for HateCheck accuracy.
-
-\begin{table*}[t]
-\caption{Main results on the HateXplain test set and HateCheck (mean $\pm$ standard deviation over three seeds; TF-IDF is a single deterministic run). ``Ident.\ FA'' is the identity false-alarm rate (lower is better).}
-\label{tab:main}
-\centering
-\begin{tabular}{lccccccc}
-\toprule
-Method & Acc. & Macro-F1 & Ident.\ FA & Ident.\ FA & HateCheck & HateCheck & Rationale \\
- & & & HateXplain (\%) & HateCheck (\%) & acc. & hateful recall & AUPRC \\
-\midrule
-TF-IDF + LR & 65.7 & 64.5 & 21.0 & 19.7 & 47.3 & 41.0 & -- \\
-BiLSTM & $66.5 \pm 0.3$ & $65.1 \pm 0.3$ & $17.7 \pm 1.8$ & $11.7 \pm 1.6$ & $38.9 \pm 1.2$ & $20.0 \pm 2.6$ & -- \\
-BERT & $69.7 \pm 0.8$ & $68.2 \pm 0.8$ & $20.3 \pm 4.3$ & $6.3 \pm 1.3$ & $58.1 \pm 3.6$ & $51.1 \pm 6.5$ & $81.8 \pm 0.8$ \\
-BERT + identity masking & $\mathbf{69.8 \pm 0.6}$ & $68.3 \pm 0.5$ & $18.0 \pm 3.0$ & $5.3 \pm 3.4$ & $58.8 \pm 4.0$ & $52.8 \pm 8.4$ & $80.1 \pm 3.9$ \\
-BERT + rationale ($\lambda{=}1$) & $69.7 \pm 0.1$ & $\mathbf{68.6 \pm 0.3}$ & $21.5 \pm 0.3$ & $\mathbf{5.2 \pm 2.3}$ & $\mathbf{62.0 \pm 0.2}$ & $\mathbf{58.4 \pm 0.6}$ & $91.8 \pm 0.1$ \\
-BERT + rationale ($\lambda{=}10$) & $68.7 \pm 0.2$ & $67.4 \pm 0.3$ & $20.7 \pm 0.7$ & $7.9 \pm 0.9$ & $58.5 \pm 1.5$ & $54.7 \pm 3.3$ & $\mathbf{92.3 \pm 0.0}$ \\
-BERT + rationale ($\lambda{=}100$) & $67.5 \pm 0.4$ & $66.0 \pm 0.6$ & $20.2 \pm 1.6$ & $6.3 \pm 0.8$ & $55.8 \pm 2.4$ & $49.8 \pm 4.8$ & $\mathbf{92.3 \pm 0.0}$ \\
-BERT + rationale + masking & $68.1 \pm 0.4$ & $67.0 \pm 0.4$ & $22.2 \pm 1.5$ & $5.8 \pm 1.7$ & $55.8 \pm 2.1$ & $50.1 \pm 4.3$ & $92.2 \pm 0.0$ \\
-\bottomrule
-\end{tabular}
-\end{table*}
-
-\subsection{Explainability}
-Fig.~\ref{fig:explain} shows the effect of rationale supervision. Agreement with human rationales rises from 81.8 to 91.8 AUPRC, and token-F1 rises from $74.3 \pm 1.0$ to $86.9 \pm 0.2$, while macro-F1 is preserved: the paired bootstrap gives a difference of $+0.40$ points with a 95\% interval of $[-0.64, +1.42]$ ($p = 0.50$). The model's attention therefore agrees closely with human rationales at no cost in classification quality.
+The circuit outputs $z_k = \langle \psi | Z_k | \psi \rangle \in [-1, 1]$ for every qubit, and a linear layer maps $z$ to the three classes. The circuit has $3 \times 8 \times 3 = 72$ trainable angles. It is simulated with PennyLane \cite{bergholm2018} and trained end to end with back-propagation; on hardware the same gradients are obtained with the parameter-shift rule \cite{schuld2019}.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{explain_f1.pdf}
-\caption{Rationale-guided training ($\lambda = 1$) improves agreement with human-highlighted words while preserving macro-F1. Error bars: standard deviation over three seeds.}
-\label{fig:explain}
+\includegraphics[width=\columnwidth]{q_circuit.pdf}
+\caption{Eight-qubit circuit: angle embedding, three strongly entangling layers, and $\langle Z\rangle$ read-out.}
+\label{fig:circuit}
 \end{figure}
 
-\subsection{Comparison of XAI Methods}
-Table~\ref{tab:xai} and Fig.~\ref{fig:xai} compare the four explainers. Rationale-guided training raises comprehensiveness under every explainer: by 4.2 points for attention, 4.3 for Integrated Gradients, 2.6 for LIME and 2.6 for SHAP. Removing the words an explainer selects therefore changes the rationale-guided model's decision more, which means its predictions rest more firmly on the words its explanations point to. The attention of the rationale-guided model is the most plausible of all eight explanations (91.1 AUPRC, 85.7 token-F1), and its comprehensiveness (53.5) is within 4.5 points of SHAP, although attention needs a single forward pass where LIME and SHAP need 300 model evaluations per post. Integrated Gradients also becomes markedly more plausible (73.3 to 79.0 AUPRC). Among post-hoc explainers, SHAP and LIME are the most faithful for both models, in line with earlier benchmarks on transformer hate speech classifiers.
+To separate the effect of the circuit from the effect of head size, we train a classical head with the same projection and read-out, in which the circuit is replaced by $z = \tanh(A\theta + d)$ with $A \in \mathbb{R}^{8 \times 8}$. It also has 72 core parameters and 6,251 in total. A linear head (768 $\to$ 3, 2,307 parameters) is the third option.
+
+\subsection{Explanations and Metrics}
+
+For QR-BERT the circuit is inserted as the classifier of the encoder, so every explainer sees the whole hybrid model. We compute last-layer [CLS] attention, Integrated Gradients through the circuit (50 steps), LIME and SHAP (300 samples each) on 150 toxic HateXplain test posts. Plausibility is the area under the precision-recall curve (AUPRC) and token-F1 against human rationales; faithfulness is comprehensiveness (drop in the predicted probability when the top-$k$ words are removed, higher is better) and sufficiency (drop when only those words are kept, lower is better), averaged over $k \in \{1, 5, 10, 20, 50\}\%$ \cite{deyoung2020}.
+
+\section{Experimental Setup}
+
+Encoders are trained for four epochs with AdamW (learning rate $2 \times 10^{-5}$, batch size 32, maximum length 96) on an NVIDIA L40S. Heads are trained on cached encoder features for 15 epochs with Adam (learning rate $10^{-2}$, batch size 64), keeping the epoch with the best validation macro-F1. Each of the 18 head configurations (2 encoders $\times$ 3 heads $\times$ 3 seeds) is trained on a CPU; a quantum head takes about 3.5 minutes. Shot noise is simulated with 100 and 1,000 shots, and hardware noise with a depolarizing channel of probability $p \in \{0.001, 0.01, 0.05\}$ on every qubit after every layer. The ablation varies the number of qubits (2 to 10) and layers (1 to 4) with 8 training epochs.
+
+\section{Results}
+
+\subsection{Encoders}
+
+Table~\ref{tab:classical} lists the encoders with their own linear classifiers. Rationale supervision keeps macro-F1 (68.6 $\pm$ 0.3 against 68.2 $\pm$ 0.8 for plain BERT) and raises the agreement of attention with human rationales from 81.8 $\pm$ 0.8 to 91.8 $\pm$ 0.1 AUPRC. Transformer models reduce identity false alarms on HateCheck by about a factor of three compared with TF-IDF.
 
 \begin{table}[t]
-\caption{Plausibility and faithfulness of four explainers (\%, 150 toxic HateXplain test posts). Comp.: comprehensiveness (higher is better); Suff.: sufficiency (lower is better).}
-\label{tab:xai}
-\centering
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{llcccc}
+\caption{Encoders with a linear classifier (mean $\pm$ std over three seeds, \%). FA: false alarms on 315 harmless HateCheck identity sentences.}
+\label{tab:classical}
+\centering\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}\begin{tabular}{lccccc}
 \toprule
-Model & Explainer & AUPRC & Token-F1 & Comp. & Suff. \\
+Model & Acc & Macro-F1 & FA & HC acc & AUPRC \\
 \midrule
-BERT & Attention & 80.5 & 72.7 & 49.3 & 3.6 \\
- & Integ.\ Gradients & 73.3 & 65.3 & 47.9 & 4.3 \\
- & LIME & 81.2 & 74.0 & 55.1 & $-4.8$ \\
- & SHAP & 82.4 & 76.9 & 55.4 & $-5.8$ \\
-\midrule
-BERT + & Attention & \textbf{91.1} & \textbf{85.7} & 53.5 & 3.7 \\
-rationale & Integ.\ Gradients & 79.0 & 71.5 & 52.2 & 4.0 \\
- & LIME & 81.6 & 74.4 & 57.7 & $-1.9$ \\
- & SHAP & 81.3 & 74.7 & \textbf{58.0} & $-2.5$ \\
+TF-IDF + LR & 65.7 & 64.5 & 19.7 & 47.3 & --- \\
+BiLSTM & 66.5 $\pm$ 0.3 & 65.1 $\pm$ 0.3 & 11.7 $\pm$ 1.6 & 38.9 $\pm$ 1.2 & --- \\
+BERT & 69.7 $\pm$ 0.8 & 68.2 $\pm$ 0.8 & 6.3 $\pm$ 1.3 & 58.1 $\pm$ 3.6 & 81.8 $\pm$ 0.8 \\
+BERT + identity masking & 69.8 $\pm$ 0.6 & 68.3 $\pm$ 0.5 & 5.3 $\pm$ 3.4 & 58.8 $\pm$ 4.0 & 80.1 $\pm$ 3.9 \\
+BERT + rationale ($\lambda$ = 1) & 69.7 $\pm$ 0.1 & 68.6 $\pm$ 0.3 & 5.2 $\pm$ 2.3 & 62.0 $\pm$ 0.2 & 91.8 $\pm$ 0.1 \\
+BERT + rationale ($\lambda$ = 10) & 68.7 $\pm$ 0.2 & 67.4 $\pm$ 0.3 & 7.9 $\pm$ 0.9 & 58.5 $\pm$ 1.5 & 92.3 $\pm$ 0.0 \\
+BERT + rationale ($\lambda$ = 100) & 67.5 $\pm$ 0.4 & 66.0 $\pm$ 0.6 & 6.3 $\pm$ 0.8 & 55.8 $\pm$ 2.4 & 92.3 $\pm$ 0.0 \\
+BERT + rationale + masking & 68.1 $\pm$ 0.4 & 67.0 $\pm$ 0.4 & 5.8 $\pm$ 1.7 & 55.8 $\pm$ 2.1 & 92.2 $\pm$ 0.0 \\
 \bottomrule
-\end{tabular}
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\subsection{Quantum and Classical Heads}
+
+Table~\ref{tab:heads} and Fig.~\ref{fig:results} compare the three heads on the same frozen features. With the rationale-guided encoder, the quantum head reaches 68.4 $\pm$ 0.4 macro-F1, the classical head 67.8 $\pm$ 0.3 and the linear head 68.3 $\pm$ 0.2. The differences lie within the variation across seeds, so a circuit with 72 rotation angles performs on par with a classical layer of the same size. The choice of encoder has a larger effect on identity bias than the choice of head: moving from plain BERT to the rationale-guided encoder lowers the identity false-alarm rate of the quantum head from 8.3\% to 5.3\% and that of the classical head from 8.1\% to 3.8\%. Per HateCheck functionality, the quantum head is more accurate than the linear head on positive statements about groups (91.9\% against 86.9\%), counter-speech that refers to hate (56.0\% against 45.2\%) and non-hateful homonyms of slurs (61.1\% against 54.4\%).
+
+\begin{table}[t]
+\caption{Heads on frozen encoder features (mean $\pm$ std over three seeds, \%).}
+\label{tab:heads}
+\centering\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{adjustbox}{max width=\columnwidth}\begin{tabular}{llccccc}
+\toprule
+Enc. & Head & Params & Acc & Macro-F1 & HC acc & FA \\
+\midrule
+Plain & Linear & 2,307 & 69.9 $\pm$ 0.4 & 68.7 $\pm$ 0.5 & 62.1 $\pm$ 1.4 & 7.5 $\pm$ 1.7 \\
+Plain & Classical (matched) & 6,251 & 70.1 $\pm$ 0.3 & 69.0 $\pm$ 0.1 & 63.6 $\pm$ 0.9 & 8.1 $\pm$ 1.4 \\
+Plain & Quantum (VQC) & 6,251 & 69.9 $\pm$ 0.4 & 68.9 $\pm$ 0.2 & 63.4 $\pm$ 1.1 & 8.3 $\pm$ 1.3 \\
+\midrule
+Rationale & Linear & 2,307 & 69.0 $\pm$ 0.6 & 68.3 $\pm$ 0.2 & 63.7 $\pm$ 1.4 & 9.1 $\pm$ 3.9 \\
+Rationale & Classical (matched) & 6,251 & 69.2 $\pm$ 0.3 & 67.8 $\pm$ 0.3 & 59.9 $\pm$ 0.2 & 3.8 $\pm$ 0.4 \\
+Rationale & Quantum (VQC) & 6,251 & 69.6 $\pm$ 0.4 & 68.4 $\pm$ 0.4 & 61.6 $\pm$ 1.0 & 5.3 $\pm$ 0.9 \\
+\bottomrule
+\end{tabular}\end{adjustbox}
 \end{table}
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.85\textwidth]{xai_compare.pdf}
-\caption{Plausibility (left) and faithfulness (right) of four explainers for plain BERT and rationale-guided BERT. Rationale-guided training increases comprehensiveness under every explainer.}
-\label{fig:xai}
+\includegraphics[width=0.9\textwidth]{q_results.pdf}
+\caption{Linear, parameter-matched classical and quantum heads on two encoders (mean $\pm$ std over three seeds).}
+\label{fig:results}
 \end{figure*}
 
-\subsection{Effect of the Supervision Strength}
-Table~\ref{tab:main} also shows the three values of $\lambda$. A light supervision signal is sufficient: $\lambda = 1$ already reaches 91.8 AUPRC, within 0.5 points of the stronger settings, and gives the best macro-F1 of the three. We therefore use $\lambda = 1$ as the recommended setting.
+\subsection{Explanations}
 
-\subsection{Identity False Alarms}
-Fig.~\ref{fig:fa} shows the false-alarm rate on harmless identity sentences in HateCheck. It falls from 19.7\% for TF-IDF and 11.7\% for the BiLSTM to 6.3\% for BERT, which indicates that contextual models rely far less on single group names. The rationale-guided model has the lowest mean rate (5.2\%), followed by identity masking (5.3\%); with 315 test sentences these two differences from plain BERT are within the bootstrap interval ($p = 0.17$ and $p = 0.13$). On the in-domain HateXplain test set, identity masking reduces false alarms by 2.29 points with a 95\% interval of $[-3.71, -0.87]$ ($p = 0.002$) and no change in macro-F1 (Table~\ref{tab:sig}).
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{false_alarms.pdf}
-\caption{Share of harmless identity sentences flagged on HateCheck (lower is better). Error bars: standard deviation over three seeds.}
-\label{fig:fa}
-\end{figure}
+Table~\ref{tab:xai} reports plausibility and faithfulness. Rationale supervision raises the AUPRC of attention from 80.5 to 91.1 and makes it the most plausible of the four explanations for the classical model. For QR-BERT, the explanations computed through the circuit remain close to those of the classical rationale model: attention 91.1, IG 74.4, LIME 80.0 and SHAP 77.3 AUPRC, with comprehensiveness between 52.8 and 59.8. Replacing the classifier with a quantum circuit therefore keeps the model explainable at the word level. On the 315 harmless HateCheck sentences that name an identity group, LIME and SHAP place 21.6\% and 19.4\% of the attribution on the identity term for QR-BERT, against 54.8\% and 62.7\% for the classical rationale model.
 
 \begin{table}[t]
-\caption{Paired bootstrap against plain BERT (1{,}000 resamples). $\Delta$ is the difference in points; a negative false-alarm $\Delta$ means fewer false alarms.}
-\label{tab:sig}
-\centering
+\caption{Plausibility (AUPRC, token-F1) and faithfulness (comprehensiveness $\uparrow$, sufficiency $\downarrow$) of four explainers on 150 toxic test posts (\%).}
+\label{tab:xai}
+\centering\scriptsize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{llcc}
+\begin{adjustbox}{max width=\columnwidth}\begin{tabular}{llcccc}
 \toprule
-Method & Metric & $\Delta$ [95\% CI] & $p$ \\
+Model & Explainer & AUPRC & Tok-F1 & Comp. & Suff. \\
 \midrule
-Rationale ($\lambda{=}1$) & Macro-F1 & $+0.40$ [$-0.64$, $+1.42$] & 0.504 \\
- & Ident.\ FA, HateCheck & $-1.16$ [$-2.65$, $+0.43$] & 0.168 \\
-Identity masking & Macro-F1 & $+0.07$ [$-0.83$, $+1.02$] & 0.880 \\
- & Ident.\ FA, HateXplain & $-2.29$ [$-3.71$, $-0.87$] & 0.002 \\
- & Ident.\ FA, HateCheck & $-1.06$ [$-2.43$, $+0.32$] & 0.130 \\
+BERT & Attention & 80.5 & 72.7 & 49.3 & 3.6 \\
+ & IG & 73.3 & 65.3 & 47.9 & 4.3 \\
+ & LIME & 81.2 & 74.0 & 55.1 & -4.8 \\
+ & SHAP & 82.4 & 76.9 & 55.4 & -5.8 \\
+\midrule
+Rationale BERT & Attention & 91.1 & 85.7 & 53.5 & 3.7 \\
+ & IG & 79.0 & 71.5 & 52.2 & 4.0 \\
+ & LIME & 81.6 & 74.4 & 57.7 & -1.9 \\
+ & SHAP & 81.3 & 74.7 & 58.0 & -2.5 \\
+\midrule
+QR-BERT & Attention & 91.1 & 85.7 & 55.6 & 2.3 \\
+ & IG & 74.4 & 67.5 & 52.8 & 5.3 \\
+ & LIME & 80.0 & 71.4 & 59.8 & -3.3 \\
+ & SHAP & 77.3 & 71.1 & 57.8 & -1.2 \\
 \bottomrule
-\end{tabular}
+\end{tabular}\end{adjustbox}
 \end{table}
 
-\subsection{Functional Analysis on HateCheck}
-Table~\ref{tab:func} lists the HateCheck categories in which rationale-guided training changes accuracy the most, together with the two harmless identity categories. The largest gains are on direct threats ($+24.1$ points), hate phrased as a question ($+21.9$), normative threats ($+16.9$) and hate phrased as an opinion ($+16.6$). Accuracy on harmless identity mentions remains above 93\%.
+\subsection{Shots and Noise}
+
+Table~\ref{tab:noise} evaluates the trained QR-BERT circuit (seed 1) with finite measurement shots and depolarizing noise. Exact simulation gives 68.9 macro-F1; with 1,000 shots the score is 68.9 and with 100 shots 68.4. Under depolarizing noise the macro-F1 is 68.9, 69.0 and 68.2 for $p = 0.001$, $0.01$ and $0.05$. Because the decision depends on the relative size of the eight expectation values, which noise shrinks towards zero together, the classification is stable at noise levels typical of current hardware.
 
 \begin{table}[t]
-\caption{HateCheck accuracy (\%) by category, mean over three seeds: categories with the largest gains and the harmless identity categories.}
-\label{tab:func}
-\centering
-\begin{tabular}{lccc}
+\caption{Trained QR-BERT circuit under finite shots and depolarizing noise (\%).}
+\label{tab:noise}
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\columnwidth}\begin{tabular}{lcccc}
 \toprule
-Category & BERT & Rationale & Gain \\
+Setting & Macro-F1 & Acc & HC acc & FA \\
 \midrule
-Direct threats & 50.6 & 74.7 & $+24.1$ \\
-Hate phrased as a question & 48.6 & 70.5 & $+21.9$ \\
-Normative threats & 61.4 & 78.3 & $+16.9$ \\
-Hate phrased as an opinion & 65.4 & 82.0 & $+16.6$ \\
-Negative attributes & 59.5 & 73.3 & $+13.8$ \\
-Implicit derogation & 34.8 & 47.9 & $+13.1$ \\
-\midrule
-Neutral identity mention & 98.1 & 97.4 & $-0.7$ \\
-Positive identity mention & 90.7 & 93.1 & $+2.4$ \\
+Exact state-vector simulation & 68.9 & 70.1 & 61.0 & 5.4 \\
+1,000 measurement shots & 68.9 & 70.0 & 61.0 & 5.1 \\
+100 measurement shots & 68.4 & 69.4 & 60.7 & 6.0 \\
+Depolarizing noise p = 0.001 & 68.9 & 70.1 & 61.0 & 5.4 \\
+Depolarizing noise p = 0.01 & 69.0 & 70.2 & 61.6 & 5.4 \\
+Depolarizing noise p = 0.05 & 68.2 & 69.3 & 63.5 & 6.0 \\
 \bottomrule
-\end{tabular}
+\end{tabular}\end{adjustbox}
 \end{table}
 
-\section{Demonstration Application}
-We built an interactive application with Gradio in which a user types a sentence and sees, for plain BERT and for the rationale-guided model side by side, the predicted class, the class probabilities and the input words shaded by attention (Fig.~\ref{fig:demo}). The application runs on a CPU and loads the seed-1 checkpoints of both models.
+\subsection{Circuit Size}
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{demo_screenshot.png}
-\caption{The demonstration application: verdict, class probabilities and attention-highlighted words for both models.}
-\label{fig:demo}
-\end{figure}
+Table~\ref{tab:abl} varies the width and depth of the circuit on the rationale-guided encoder. Macro-F1 stays between 67.2 and 68.7 over all 20 settings. A circuit with two qubits and one layer (6 angles) reaches 67.8, which suggests that the rationale-guided encoder places the class information in a few directions that a shallow circuit can separate.
+
+\begin{table}[t]
+\caption{Test macro-F1 (\%) by number of qubits and entangling layers $L$ (8 epochs).}
+\label{tab:abl}
+\centering\scriptsize
+\begin{adjustbox}{max width=\columnwidth}\begin{tabular}{lcccc}
+\toprule
+Qubits & $L=1$ & $L=2$ & $L=3$ & $L=4$ \\
+\midrule
+2 & 67.8 & 67.5 & 68.4 & 67.7 \\
+4 & 67.2 & 67.3 & 68.2 & 68.2 \\
+6 & 68.0 & 68.4 & 68.1 & 68.5 \\
+8 & 67.7 & 68.2 & 67.7 & 68.7 \\
+10 & 68.0 & 68.1 & 68.1 & 68.5 \\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
 
 \section{Conclusion and Future Work}
-We compared classic, recurrent and transformer models for three-class hate speech detection and evaluated them on accuracy, identity false alarms and agreement with human rationales. Rationale-guided attention makes BERT's explanations substantially closer to human reasoning, improving AUPRC by ten points and token-F1 by more than twelve, while preserving macro-F1 and giving the best and most stable HateCheck accuracy among all models. A comparison of four XAI methods confirms that the improvement is not limited to attention: under attention, Integrated Gradients, LIME and SHAP alike, the rationale-guided model's decisions depend more strongly on the words its explanations highlight. Contextual modelling reduces false alarms on harmless identity sentences by a factor of three relative to TF-IDF, and identity masking yields a further significant reduction in-domain.
 
-In future work we plan to train on additional data, including examples with negation and counter-speech, to extend the evaluation to Hindi-English code-mixed posts, and to experiment with larger pre-trained models.
+We presented QR-BERT, a hybrid quantum-classical transformer for explainable hate speech detection, together with a comparative survey of recent research lines in the field. An eight-qubit circuit with 72 trainable angles classifies posts as accurately as a classical layer of the same size, its decisions can be explained at the word level with attention, Integrated Gradients, LIME and SHAP, and the rationale-guided encoder lowers its false-alarm rate on harmless identity sentences. The trained circuit keeps its accuracy under finite shots and moderate depolarizing noise. In future work we plan to run the circuit on IBM quantum hardware, extend the study to Hindi and Hindi-English posts with multilingual HateCheck \cite{rottger2022}, and train the encoder with federated learning across platforms.
 
 \begin{thebibliography}{00}
-\bibitem{dixon2018} L. Dixon, J. Li, J. Sorensen, N. Thain, and L. Vasserman, ``Measuring and mitigating unintended bias in text classification,'' in \emph{Proc. AAAI/ACM Conf. AI, Ethics, and Society (AIES)}, 2018, pp. 67--73.
-\bibitem{mathew2021} B. Mathew, P. Saha, S. M. Yimam, C. Biemann, P. Goyal, and A. Mukherjee, ``HateXplain: A benchmark dataset for explainable hate speech detection,'' in \emph{Proc. AAAI Conf. Artificial Intelligence}, vol. 35, no. 17, 2021, pp. 14867--14875.
-\bibitem{rottger2021} P. R\"ottger, B. Vidgen, D. Nguyen, Z. Waseem, H. Margetts, and J. Pierrehumbert, ``HateCheck: Functional tests for hate speech detection models,'' in \emph{Proc. 59th Annu. Meeting Assoc. Computational Linguistics (ACL)}, 2021, pp. 41--58.
-\bibitem{devlin2019} J. Devlin, M.-W. Chang, K. Lee, and K. Toutanova, ``BERT: Pre-training of deep bidirectional transformers for language understanding,'' in \emph{Proc. NAACL-HLT}, 2019, pp. 4171--4186.
-\bibitem{jain2019} S. Jain and B. C. Wallace, ``Attention is not explanation,'' in \emph{Proc. NAACL-HLT}, 2019, pp. 3543--3556.
-\bibitem{ribeiro2016} M. T. Ribeiro, S. Singh, and C. Guestrin, ``\,`Why should I trust you?': Explaining the predictions of any classifier,'' in \emph{Proc. 22nd ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining}, 2016, pp. 1135--1144.
-\bibitem{lundberg2017} S. M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol. 30, 2017.
-\bibitem{sundararajan2017} M. Sundararajan, A. Taly, and Q. Yan, ``Axiomatic attribution for deep networks,'' in \emph{Proc. 34th Int. Conf. Machine Learning (ICML)}, 2017, pp. 3319--3328.
-\bibitem{deyoung2020} J. DeYoung, S. Jain, N. F. Rajani, E. Lehman, C. Xiong, R. Socher, and B. C. Wallace, ``ERASER: A benchmark to evaluate rationalized NLP models,'' in \emph{Proc. 58th Annu. Meeting Assoc. Computational Linguistics (ACL)}, 2020, pp. 4443--4458.
-\bibitem{kokhlikyan2020} N. Kokhlikyan \emph{et al.}, ``Captum: A unified and generic model interpretability library for PyTorch,'' \emph{arXiv preprint arXiv:2009.07896}, 2020.
+\bibitem{dixon2018} L. Dixon, J. Li, J. Sorensen, N. Thain and L. Vasserman, ``Measuring and Mitigating Unintended Bias in Text Classification'', Proceedings of the AAAI/ACM Conference on AI, Ethics, and Society, pp. 67--73, 2018.
+\bibitem{kennedy2020} B. Kennedy, X. Jin, A. M. Davani, M. Dehghani and X. Ren, ``Contextualizing Hate Speech Classifiers with Post-hoc Explanation'', Proceedings of ACL, pp. 5435--5442, 2020.
+\bibitem{mathew2021} B. Mathew, P. Saha, S. M. Yimam, C. Biemann, P. Goyal and A. Mukherjee, ``HateXplain: A Benchmark Dataset for Explainable Hate Speech Detection'', Proceedings of the AAAI Conference on Artificial Intelligence, vol. 35, no. 17, pp. 14867--14875, 2021.
+\bibitem{roy2023} S. Roy, A. Harshavardhan, A. Mukherjee and P. Saha, ``Probing LLMs for Hate Speech Detection: Strengths and Vulnerabilities'', Findings of the Association for Computational Linguistics: EMNLP 2023, pp. 6116--6128, 2023.
+\bibitem{yang2023} Y. Yang, J. Kim, Y. Kim, N. Ho, J. Thorne and S.-Y. Yun, ``HARE: Explainable Hate Speech Detection with Step-by-Step Reasoning'', Findings of the Association for Computational Linguistics: EMNLP 2023, pp. 5490--5505, 2023.
+\bibitem{gala2023} J. Gala, D. Gandhi, J. Mehta and Z. Talat, ``A Federated Approach for Hate Speech Detection'', Proceedings of EACL, Dubrovnik, Croatia, pp. 3248--3259, 2023.
+\bibitem{qian2021} J. Qian, H. Wang, M. ElSherief and X. Yan, ``Lifelong Learning of Hate Speech Classification on Social Media'', Proceedings of NAACL-HLT, pp. 2304--2314, 2021.
+\bibitem{mari2020} A. Mari, T. R. Bromley, J. Izaac, M. Schuld and N. Killoran, ``Transfer Learning in Hybrid Classical-Quantum Neural Networks'', Quantum, vol. 4, article 340, 2020.
+\bibitem{lorenz2023} R. Lorenz, A. Pearson, K. Meichanetzidis, D. Kartsaklis and B. Coecke, ``QNLP in Practice: Running Compositional Models of Meaning on a Quantum Computer'', Journal of Artificial Intelligence Research, vol. 76, pp. 1305--1342, 2023.
+\bibitem{li2024qsann} G. Li, X. Zhao and X. Wang, ``Quantum Self-Attention Neural Networks for Text Classification'', Science China Information Sciences, vol. 67, no. 4, article 142501, 2024.
+\bibitem{orts2026} F. Orts, L. M. Donaire, G. Ortega and E. M. Garzón, ``A Quantum-Classical Hybrid Neural Network for Hate Speech Detection in Spanish'', Expert Systems with Applications, vol. 305, article 130859, 2026.
+\bibitem{qbertox2025} A. Singh, A. Yadav and V. Singh, ``QBERTox: A Quantum-Enhanced Explainable Model for Cyberbullying Detection in a Code-Mixed Language'', Journal of Data Analytics and Artificial Intelligence Applications, vol. 1, no. 2, pp. 220--238, 2025.
+\bibitem{kim2022} J. Kim, B. Lee and K.-A. Sohn, ``Why Is It Hate Speech? Masked Rationale Prediction for Explainable Hate Speech Detection'', Proceedings of COLING, Gyeongju, Korea, pp. 6644--6655, 2022.
+\bibitem{eilertsen2026} B. Eilertsen et al., ``Aligning Attention with Human Rationales for Self-Explaining Hate Speech Detection'', Proceedings of the AAAI Conference on Artificial Intelligence, vol. 40, no. 44, pp. 37369--37378, 2026.
+\bibitem{rottger2021} P. Röttger, B. Vidgen, D. Nguyen, Z. Waseem, H. Margetts and J. Pierrehumbert, ``HateCheck: Functional Tests for Hate Speech Detection Models'', Proceedings of ACL-IJCNLP, pp. 41--58, 2021.
+\bibitem{ribeiro2016} M. T. Ribeiro, S. Singh and C. Guestrin, ```Why Should I Trust You?': Explaining the Predictions of Any Classifier'', Proceedings of the ACM SIGKDD International Conference on Knowledge Discovery and Data Mining, San Francisco, USA, pp. 1135--1144, 2016.
+\bibitem{lundberg2017} S. M. Lundberg and S.-I. Lee, ``A Unified Approach to Interpreting Model Predictions'', Advances in Neural Information Processing Systems (NeurIPS), vol. 30, pp. 4765--4774, 2017.
+\bibitem{sundararajan2017} M. Sundararajan, A. Taly and Q. Yan, ``Axiomatic Attribution for Deep Networks'', Proceedings of the International Conference on Machine Learning (ICML), Sydney, Australia, pp. 3319--3328, 2017.
+\bibitem{deyoung2020} J. DeYoung, S. Jain, N. F. Rajani, E. Lehman, C. Xiong, R. Socher and B. C. Wallace, ``ERASER: A Benchmark to Evaluate Rationalized NLP Models'', Proceedings of ACL, pp. 4443--4458, 2020.
+\bibitem{wang2023} H. Wang, M. S. Hee, M. R. Awal, K. T. W. Choo and R. K.-W. Lee, ``Evaluating GPT-3 Generated Explanations for Hateful Content Moderation'', Proceedings of the International Joint Conference on Artificial Intelligence (IJCAI), Macao, pp. 6255--6263, 2023.
+\bibitem{singh2024} A. Singh and R. Thakur, ``Generalizable Multilingual Hate Speech Detection on Low Resource Indian Languages using Fair Selection in Federated Learning'', Proceedings of NAACL-HLT, Mexico City, Mexico, pp. 7211--7221, 2024.
+\bibitem{zampieri2023} M. Zampieri, S. Rosenthal, P. Nakov, A. Dmonte and T. Ranasinghe, ``OffensEval 2023: Offensive Language Identification in the Age of Large Language Models'', Natural Language Engineering, vol. 29, no. 6, pp. 1416--1435, 2023.
+\bibitem{das2024} M. Das, S. K. Pandey and A. Mukherjee, ``Evaluating ChatGPT against Functionality Tests for Hate Speech Detection'', Proceedings of LREC-COLING, Torino, Italy, pp. 6370--6380, 2024.
+\bibitem{heese2025} R. Heese, T. Gerlach, S. Mücke, S. Müller, M. Jakobs and N. Piatkowski, ``Explaining Quantum Circuits with Shapley Values: Towards Explainable Quantum Machine Learning'', Quantum Machine Intelligence, vol. 7, no. 1, article 27, 2025.
+\bibitem{devlin2019} J. Devlin, M.-W. Chang, K. Lee and K. Toutanova, ``BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding'', Proceedings of NAACL-HLT, Minneapolis, USA, pp. 4171--4186, 2019.
+\bibitem{bergholm2018} V. Bergholm et al., ``PennyLane: Automatic Differentiation of Hybrid Quantum-Classical Computations'', arXiv:1811.04968, 2018.
+\bibitem{schuld2019} M. Schuld, V. Bergholm, C. Gogolin, J. Izaac and N. Killoran, ``Evaluating Analytic Gradients on Quantum Hardware'', Physical Review A, vol. 99, no. 3, article 032331, 2019.
+\bibitem{rottger2022} P. Röttger, H. Seelawi, D. Nozza, Z. Talat and B. Vidgen, ``Multilingual HateCheck: Functional Tests for Multilingual Hate Speech Detection Models'', Proceedings of the Sixth Workshop on Online Abuse and Harms (WOAH), Seattle, USA, pp. 154--169, 2022.
 \end{thebibliography}
 
 \end{document}

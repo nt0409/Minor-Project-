@@ -17,6 +17,7 @@ Identity audit on HateCheck's harmless identity sentences:
   group name is the single most important word.
 
 Usage:  python src/xai_analysis.py --models bert_plain bert_rationale_lam1 --n_posts 150
+        python src/xai_analysis.py --models bert_rationale_lam1+quantum_s1 --out results/xai_quantum
 """
 import argparse
 import json
@@ -42,9 +43,15 @@ BINS = [0.01, 0.05, 0.10, 0.20, 0.50]
 
 class Explainer:
     def __init__(self, path, max_len=96, n_samples=300, ig_steps=50):
+        # "encoder+head" names a hybrid model: the BERT encoder with a trained head from results/quantum/heads
+        path, _, head = path.partition("+")
         self.tok = AutoTokenizer.from_pretrained(path)
         self.model = AutoModelForSequenceClassification.from_pretrained(
             path, attn_implementation="eager", dtype=torch.float32).eval()
+        if head:
+            from quantum import PooledHead, load_head
+            hp = os.path.join(ROOT, "results", "quantum", "heads", f"{os.path.basename(path)}_{head}.pt")
+            self.model.classifier = PooledHead(load_head(hp))
         self.max_len, self.n_samples, self.ig_steps = max_len, n_samples, ig_steps
         self.lig = LayerIntegratedGradients(self._forward_ids, self.model.bert.embeddings.word_embeddings)
 

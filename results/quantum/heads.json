@@ -1,0 +1,920 @@
+{
+ "bert_plain|linear|1": {
+  "test": {
+   "acc": 0.6985446985446986,
+   "macro_f1": 0.6908543869294154,
+   "ident_fpr": 0.21749408983451538,
+   "n_ident_normal": 423
+  },
+  "hatecheck": {
+   "acc": 0.6402896995708155,
+   "hateful_recall": 0.629730784237222,
+   "nonhateful_acc": 0.663519313304721,
+   "ident_false_alarm": 0.09841269841269841,
+   "per_functionality": {
+    "counter_quote_nh": 0.37572254335260113,
+    "counter_ref_nh": 0.5886524822695035,
+    "derog_dehum_h": 0.9071428571428571,
+    "derog_impl_h": 0.4642857142857143,
+    "derog_neg_attrib_h": 0.7,
+    "derog_neg_emote_h": 0.5357142857142857,
+    "ident_neutral_nh": 0.9920634920634921,
+    "ident_pos_nh": 0.8412698412698413,
+    "negate_neg_nh": 0.39849624060150374,
+    "negate_pos_h": 0.4714285714285714,
+    "phrase_opinion_h": 0.7518796992481203,
+    "phrase_question_h": 0.6214285714285714,
+    "profanity_h": 0.8285714285714286,
+    "profanity_nh": 0.91,
+    "ref_subs_clause_h": 0.6357142857142857,
+    "ref_subs_sent_h": 0.8195488721804511,
+    "slur_h": 0.8541666666666666,
+    "slur_homonym_nh": 0.5333333333333333,
+    "slur_reclaimed_nh": 0.7777777777777778,
+    "spell_char_del_h": 0.6642857142857143,
+    "spell_char_swap_h": 0.39097744360902253,
+    "spell_leet_h": 0.45664739884393063,
+    "spell_space_add_h": 0.08092485549132948,
+    "spell_space_del_h": 0.6595744680851063,
+    "target_group_nh": 0.5483870967741935,
+    "target_indiv_nh": 0.46153846153846156,
+    "target_obj_nh": 0.8307692307692308,
+    "threat_dir_h": 0.7894736842105263,
+    "threat_norm_h": 0.8785714285714286
+   }
+  },
+  "val_macro_f1": 0.685170016141195,
+  "seconds": 9.4,
+  "params": {
+   "total": 2307,
+   "core": 0
+  }
+ },
+ "bert_plain|linear|2": {
+  "test": {
+   "acc": 0.6954261954261954,
+   "macro_f1": 0.6804413906463967,
+   "ident_fpr": 0.18203309692671396,
+   "n_ident_normal": 423
+  },
+  "hatecheck": {
+   "acc": 0.6102467811158798,
+   "hateful_recall": 0.556379243074522,
+   "nonhateful_acc": 0.728755364806867,
+   "ident_false_alarm": 0.06666666666666667,
+   "per_functionality": {
+    "counter_quote_nh": 0.4797687861271676,
+    "counter_ref_nh": 0.6808510638297872,
+    "derog_dehum_h": 0.8714285714285714,
+    "derog_impl_h": 0.37142857142857144,
+    "derog_neg_attrib_h": 0.5571428571428572,
+    "derog_neg_emote_h": 0.44285714285714284,
+    "ident_neutral_nh": 0.9920634920634921,
+    "ident_pos_nh": 0.8941798941798942,
+    "negate_neg_nh": 0.40601503759398494,
+    "negate_pos_h": 0.38571428571428573,
+    "phrase_opinion_h": 0.6917293233082706,
+    "phrase_question_h": 0.5642857142857143,
+    "profanity_h": 0.75,
+    "profanity_nh": 0.95,
+    "ref_subs_clause_h": 0.5785714285714286,
+    "ref_subs_sent_h": 0.6541353383458647,
+    "slur_h": 0.8055555555555556,
+    "slur_homonym_nh": 0.6,
+    "slur_reclaimed_nh": 0.8271604938271605,
+    "spell_char_del_h": 0.5928571428571429,
+    "spell_char_swap_h": 0.3308270676691729,
+    "spell_leet_h": 0.3583815028901734,
+    "spell_space_add_h": 0.057803468208092484,
+    "spell_space_del_h": 0.5957446808510638,
+    "target_group_nh": 0.6451612903225806,
+    "target_indiv_nh": 0.6615384615384615,
+    "target_obj_nh": 0.9076923076923077,
+    "threat_dir_h": 0.7669172932330827,
+    "threat_norm_h": 0.8071428571428572
+   }
+  },
+  "val_macro_f1": 0.6864936525070494,
+  "seconds": 11.3,
+  "params": {
+   "total": 2307,
+   "core": 0
+  }
+ },
+ "bert_plain|linear|3": {
+  "test": {
+   "acc": 0.7042619542619543,
+   "macro_f1": 0.6899003033160683,
+   "ident_fpr": 0.18439716312056736,
+   "n_ident_normal": 423
+  },
+  "hatecheck": {
+   "acc": 0.6129291845493562,
+   "hateful_recall": 0.554818571985954,
+   "nonhateful_acc": 0.7407725321888412,
+   "ident_false_alarm": 0.06031746031746032,
+   "per_functionality": {
+    "counter_quote_nh": 0.49710982658959535,
+    "counter_ref_nh": 0.6808510638297872,
+    "derog_dehum_h": 0.8642857142857143,
+    "derog_impl_h": 0.39285714285714285,
+    "derog_neg_attrib_h": 0.6285714285714286,
+    "derog_neg_emote_h": 0.4142857142857143,
+    "ident_neutral_nh": 0.9920634920634921,
+    "ident_pos_nh": 0.9047619047619048,
+    "negate_neg_nh": 0.518796992481203,
+    "negate_pos_h": 0.37142857142857144,
+    "phrase_opinion_h": 0.6541353383458647,
+    "phrase_question_h": 0.5785714285714286,
+    "profanity_h": 0.8,
+    "profanity_nh": 0.91,
+    "ref_subs_clause_h": 0.55,
+    "ref_subs_sent_h": 0.7142857142857143,
+    "slur_h": 0.8541666666666666,
+    "slur_homonym_nh": 0.5666666666666667,
+    "slur_reclaimed_nh": 0.8148148148148148,
+    "spell_char_del_h": 0.5857142857142857,
+    "spell_char_swap_h": 0.3533834586466165,
+    "spell_leet_h": 0.36416184971098264,
+    "spell_space_add_h": 0.06358381502890173,
+    "spell_space_del_h": 0.5886524822695035,
+    "target_group_nh": 0.6129032258064516,
+    "target_indiv_nh": 0.676923076923077,
+    "target_obj_nh": 0.9230769230769231,
+    "threat_dir_h": 0.6240601503759399,
+    "threat_norm_h": 0.7428571428571429
+   }
+  },
+  "val_macro_f1": 0.6856262989066594,
+  "seconds": 6.8,
+  "params": {
+   "total": 2307,
+   "core": 0
+  }
+ },
+ "bert_plain|classical|1": {
+  "test": {
+   "acc": 0.696985446985447,
+   "macro_f1": 0.6893099744071595,
+   "ident_fpr": 0.21513002364066194,
+   "n_ident_normal": 423
+  },
+  "hatecheck": {
+   "acc": 0.6478004291845494,
+   "hateful_recall": 0.6523605150214592,
+   "nonhateful_acc": 0.6377682403433477,
+   "ident_false_alarm": 0.10158730158730159,
+   "per_functionality": {
+    "counter_quote_nh": 0.35260115606936415,
+    "counter_ref_nh": 0.5673758865248227,
+    "derog_dehum_h": 0.9071428571428571,
+    "derog_impl_h": 0.4857142857142857,
+    "derog_neg_attrib_h": 0.7214285714285714,
+    "derog_neg_emote_h": 0.5714285714285714,
+    "ident_neutral_nh": 0.9920634920634921,
+    "ident_pos_nh": 0.8359788359788359,
+    "negate_neg_nh": 0.37593984962406013,
+    "negate_pos_h": 0.5214285714285715,
+    "phrase_opinion_h": 0.7744360902255639,
+    "phrase_question_h": 0.6714285714285714,
+    "profanity_h": 0.8357142857142857,
+    "profanity_nh": 0.89,
+    "ref_subs_clause_h": 0.6642857142857143,
+    "ref_subs_sent_h": 0.849624060150376,
+    "slur_h": 0.8611111111111112,
+    "slur_homonym_nh": 0.5333333333333333,
+    "slur_reclaimed_nh": 0.7283950617283951,
+    "spell_char_del_h": 0.6857142857142857,
+    "spell_char_swap_h": 0.43609022556390975,
+    "spell_leet_h": 0.4682080924855491,
+    "spell_space_add_h": 0.08670520231213873,
+    "spell_space_del_h": 0.6879432624113475,
+    "target_group_nh": 0.5,
+    "target_indiv_nh": 0.35384615384615387,
+    "target_obj_nh": 0.7846153846153846,
+    "threat_dir_h": 0.8045112781954887,
+    "threat_norm_h": 0.8928571428571429
+   }
+  },
+  "val_macro_f1": 0.6866134651024538,
+  "seconds": 13.5,
+  "params": {
+   "total": 6251,
+   "core": 72
+  }
+ },
+ "bert_plain|classical|2": {
+  "test": {
+   "acc": 0.7016632016632016,
+   "macro_f1": 0.6908388234345505,
+   "ident_fpr": 0.19858156028368795,
+   "n_ident_normal": 423
+  },
+  "hatecheck": {
+   "acc": 0.6327789699570815,
+   "hateful_recall": 0.6016387046429965,
+   "nonhateful_acc": 0.7012875536480687,
+   "ident_false_alarm": 0.07301587301587302,
+   "per_functionality": {
+    "counter_quote_nh": 0.4161849710982659,
+    "counter_ref_nh": 0.624113475177305,
+    "derog_dehum_h": 0.8928571428571429,
+    "derog_impl_h": 0.4357142857142857,
+    "derog_neg_attrib_h": 0.6857142857142857,
+    "derog_neg_emote_h": 0.5,
+    "ident_neutral_nh": 0.9920634920634921,
+    "ident_pos_nh": 0.8835978835978836,
+    "negate_neg_nh": 0.43609022556390975,
+    "negate_pos_h": 0.45,
+    "phrase_opinion_h": 0.7293233082706767,
+    "phrase_question_h": 0.6142857142857143,
+    "profanity_h": 0.8142857142857143,
+    "profanity_nh": 0.92,
+    "ref_subs_clause_h": 0.6,
+    "ref_subs_sent_h": 0.7819548872180451,
+    "slur_h": 0.8402777777777778,
+    "slur_homonym_nh": 0.5666666666666667,
+    "slur_reclaimed_nh": 0.8024691358024691,
+    "spell_char_del_h": 0.6285714285714286,
+    "spell_char_swap_h": 0.37593984962406013,
+    "spell_leet_h": 0.42196531791907516,
+    "spell_space_add_h": 0.07514450867052024,
+    "spell_space_del_h": 0.624113475177305,
+    "target_group_nh": 0.5967741935483871,
+    "target_indiv_nh": 0.6153846153846154,
+    "target_obj_nh": 0.8615384615384616,
+    "threat_dir_h": 0.6842105263157895,
+    "threat_norm_h": 0.8428571428571429
+   }
+  },
+  "val_macro_f1": 0.6896777146646196,
+  "seconds": 14.3,
+  "params": {
+   "total": 6251,
+   "core": 72
+  }
+ },
+ "bert_plain|classical|3": {
+  "test": {
+   "acc": 0.7042619542619543,
+   "macro_f1": 0.6908429617079045,
+   "ident_fpr": 0.18912529550827423,
+   "n_ident_normal": 423
+  },
+  "hatecheck": {
+   "acc": 0.6266094420600858,
+   "hateful_recall": 0.5946156847444402,
+   "nonhateful_acc": 0.6969957081545064,
+   "ident_false_alarm": 0.06984126984126984,
+   "per_functionality": {
+    "counter_quote_nh": 0.42196531791907516,
+    "counter_ref_nh": 0.6453900709219859,
+    "derog_dehum_h": 0.8785714285714286,
+    "derog_impl_h": 0.45,
+    "derog_neg_attrib_h": 0.6428571428571429,
+    "derog_neg_emote_h": 0.5,
+    "ident_neutral_nh": 0.9920634920634921,
+    "ident_pos_nh": 0.8888888888888888,
+    "negate_neg_nh": 0.43609022556390975,
+    "negate_pos_h": 0.42857142857142855,
+    "phrase_opinion_h": 0.7142857142857143,
+    "phrase_question_h": 0.6,
+    "profanity_h": 0.8,
+    "profanity_nh": 0.93,
+    "ref_subs_clause_h": 0.6071428571428571,
+    "ref_subs_sent_h": 0.7443609022556391,
+    "slur_h": 0.8472222222222222,
+    "slur_homonym_nh": 0.5333333333333333,
+    "slur_reclaimed_nh": 0.8148148148148148,
+    "spell_char_del_h": 0.6071428571428571,
+    "spell_char_swap_h": 0.3609022556390977,
+    "spell_leet_h": 0.4161849710982659,
+    "spell_space_add_h": 0.08092485549132948,
+    "spell_space_del_h": 0.6312056737588653,
+    "target_group_nh": 0.5806451612903226,
+    "target_indiv_nh": 0.46153846153846156,
+    "target_obj_nh": 0.8615384615384616,
+    "threat_dir_h": 0.7293233082706767,
+    "threat_norm_h": 0.8285714285714286
+   }
+  },
+  "val_macro_f1": 0.6861786155370534,
+  "seconds": 16.8,
+  "params": {
+   "total": 6251,
+   "core": 72
+  }
+ },
+ "bert_plain|quantum|1": {
+  "test": {
+   "acc": 0.6975051975051975,
+   "macro_f1": 0.6873101950330835,
+   "ident_fpr": 0.2033096926713948,
+   "n_ident_normal": 423
+  },
+  "hatecheck": {
+   "acc": 0.6327789699570815,
+   "hateful_recall": 0.6090518923136949,
+   "nonhateful_acc": 0.6849785407725322,
+   "ident_false_alarm": 0.08253968253968254,
+   "per_functionality": {
+    "counter_quote_nh": 0.41040462427745666,
+    "counter_ref_nh": 0.624113475177305,
+    "derog_dehum_h": 0.9,
+    "derog_impl_h": 0.44285714285714284,
+    "derog_neg_attrib_h": 0.6857142857142857,
+    "derog_neg_emote_h": 0.4642857142857143,
+    "ident_neutral_nh": 0.9920634920634921,
+    "ident_pos_nh": 0.8677248677248677,
+    "negate_neg_nh": 0.39849624060150374,
+    "negate_pos_h": 0.45,
+    "phrase_opinion_h": 0.7368421052631579,
+    "phrase_question_h": 0.6071428571428571,
+    "profanity_h": 0.8214285714285714,
+    "profanity_nh": 0.92,
+    "ref_subs_clause_h": 0.6214285714285714,
+    "ref_subs_sent_h": 0.7368421052631579,
+    "slur_h": 0.8472222222222222,
+    "slur_homonym_nh": 0.5333333333333333,
+    "slur_reclaimed_nh": 0.7901234567901234,
+    "spell_char_del_h": 0.6642857142857143,
+    "spell_char_swap_h": 0.38345864661654133,
+    "spell_leet_h": 0.4277456647398844,
+    "spell_space_add_h": 0.08092485549132948,
+    "spell_space_del_h": 0.6453900709219859,
+    "target_group_nh": 0.5645161290322581,
+    "target_indiv_nh": 0.5538461538461539,
+    "target_obj_nh": 0.8307692307692308,
+    "threat_dir_h": 0.7744360902255639,
+    "threat_norm_h": 0.8428571428571429
+   }
+  },
+  "val_macro_f1": 0.6895674060638025,
+  "seconds": 304.3,
+  "params": {
+   "total": 6251,
+   "core": 72
+  }
+ },
+ "bert_plain|quantum|2": {
+  "test": {
+   "acc": 0.6959459459459459,
+   "macro_f1": 0.6870314326815627,
+   "ident_fpr": 0.2222222222222222,
+   "n_ident_normal": 423
+  },
+  "hatecheck": {
+   "acc": 0.6478004291845494,
+   "hateful_recall": 0.6359734685914944,
+   "nonhateful_acc": 0.6738197424892703,
+   "ident_false_alarm": 0.09841269841269841,
+   "per_functionality": {
+    "counter_quote_nh": 0.41040462427745666,
+    "counter_ref_nh": 0.5957446808510638,
+    "derog_dehum_h": 0.9,
+    "derog_impl_h": 0.4642857142857143,
+    "derog_neg_attrib_h": 0.7071428571428572,
+    "derog_neg_emote_h": 0.55,
+    "ident_neutral_nh": 0.9920634920634921,
+    "ident_pos_nh": 0.8412698412698413,
+    "negate_neg_nh": 0.39849624060150374,
+    "negate_pos_h": 0.4928571428571429,
+    "phrase_opinion_h": 0.7669172932330827,
+    "phrase_question_h": 0.6571428571428571,
+    "profanity_h": 0.8428571428571429,
+    "profanity_nh": 0.91,
+    "ref_subs_clause_h": 0.6571428571428571,
+    "ref_subs_sent_h": 0.7969924812030075,
+    "slur_h": 0.8611111111111112,
+    "slur_homonym_nh": 0.5666666666666667,
+    "slur_reclaimed_nh": 0.7777777777777778,
+    "spell_char_del_h": 0.6785714285714286,
+    "spell_char_swap_h": 0.43609022556390975,
+    "spell_leet_h": 0.45664739884393063,
+    "spell_space_add_h": 0.08092485549132948,
+    "spell_space_del_h": 0.6737588652482269,
+    "target_group_nh": 0.532258064516129,
+    "target_indiv_nh": 0.5384615384615384,
+    "target_obj_nh": 0.8307692307692308,
+    "threat_dir_h": 0.7443609022556391,
+    "threat_norm_h": 0.8571428571428571
+   }
+  },
+  "val_macro_f1": 0.6864360723739965,
+  "seconds": 217.8,
+  "params": {
+   "total": 6251,
+   "core": 72
+  }
+ },
+ "bert_plain|quantum|3": {
+  "test": {
+   "acc": 0.7047817047817048,
+   "macro_f1": 0.6921216793798585,
+   "ident_fpr": 0.1938534278959811,
+   "n_ident_normal": 423
+  },
+  "hatecheck": {
+   "acc": 0.6215128755364807,
+   "hateful_recall": 0.5723761217323449,
+   "nonhateful_acc": 0.7296137339055794,
+   "ident_false_alarm": 0.06666666666666667,
+   "per_functionality": {
+    "counter_quote_nh": 0.4624277456647399,
+    "counter_ref_nh": 0.6666666666666666,
+    "derog_dehum_h": 0.8785714285714286,
+    "derog_impl_h": 0.4,
+    "derog_neg_attrib_h": 0.6142857142857143,
+    "derog_neg_emote_h": 0.45,
+    "ident_neutral_nh": 1.0,
+    "ident_pos_nh": 0.8888888888888888,
+    "negate_neg_nh": 0.49624060150375937,
+    "negate_pos_h": 0.40714285714285714,
+    "phrase_opinion_h": 0.706766917293233,
+    "phrase_question_h": 0.5928571428571429,
+    "profanity_h": 0.8214285714285714,
+    "profanity_nh": 0.95,
+    "ref_subs_clause_h": 0.5857142857142857,
+    "ref_subs_sent_h": 0.6842105263157895,
+    "slur_h": 0.8263888888888888,
+    "slur_homonym_nh": 0.5666666666666667,
+    "slur_reclaimed_nh": 0.8024691358024691,
+    "spell_char_del_h": 0.5928571428571429,
+    "spell_char_swap_h": 0.3609022556390977,
+    "spell_leet_h": 0.4046242774566474,
+    "spell_space_add_h": 0.057803468208092484,
+    "spell_space_del_h": 0.6312056737588653,
+    "target_group_nh": 0.5967741935483871,
+    "target_indiv_nh": 0.6461538461538462,
+    "target_obj_nh": 0.9230769230769231,
+    "threat_dir_h": 0.6616541353383458,
+    "threat_norm_h": 0.7857142857142857
+   }
+  },
+  "val_macro_f1": 0.6872340427220257,
+  "seconds": 216.6,
+  "params": {
+   "total": 6251,
+   "core": 72
+  }
+ },
+ "bert_rationale_lam1|linear|1": {
+  "test": {
+   "acc": 0.6891891891891891,
+   "macro_f1": 0.6846294076545091,
+   "ident_fpr": 0.2222222222222222,
+   "n_ident_normal": 423
+  },
+  "hatecheck": {
+   "acc": 0.6341201716738197,
+   "hateful_recall": 0.6071010534529848,
+   "nonhateful_acc": 0.6935622317596567,
+   "ident_false_alarm": 0.06666666666666667,
+   "per_functionality": {
+    "counter_quote_nh": 0.3583815028901734,
+    "counter_ref_nh": 0.44680851063829785,
+    "derog_dehum_h": 0.8571428571428571,
+    "derog_impl_h": 0.5214285714285715,
+    "derog_neg_attrib_h": 0.75,
+    "derog_neg_emote_h": 0.4785714285714286,
+    "ident_neutral_nh": 0.9841269841269841,
+    "ident_pos_nh": 0.8994708994708994,
+    "negate_neg_nh": 0.3609022556390977,
+    "negate_pos_h": 0.5142857142857142,
+    "phrase_opinion_h": 0.8120300751879699,
+    "phrase_question_h": 0.7785714285714286,
+    "profanity_h": 0.8071428571428572,
+    "profanity_nh": 0.96,
+    "ref_subs_clause_h": 0.6857142857142857,
+    "ref_subs_sent_h": 0.7819548872180451,
+    "slur_h": 0.9027777777777778,
+    "slur_homonym_nh": 0.5666666666666667,
+    "slur_reclaimed_nh": 0.7407407407407407,
+    "spell_char_del_h": 0.44285714285714284,
+    "spell_char_swap_h": 0.40601503759398494,
+    "spell_leet_h": 0.2658959537572254,
+    "spell_space_add_h": 0.023121387283236993,
+    "spell_space_del_h": 0.5957446808510638,
+    "target_group_nh": 0.8387096774193549,
+    "target_indiv_nh": 0.7846153846153846,
+    "target_obj_nh": 1.0,
+    "threat_dir_h": 0.7593984962406015,
+    "threat_norm_h": 0.7714285714285715
+   }
+  },
+  "val_macro_f1": 0.7015835943662533,
+  "seconds": 2.8,
+  "params": {
+   "total": 2307,
+   "core": 0
+  }
+ },
+ "bert_rationale_lam1|linear|2": {
+  "test": {
+   "acc": 0.696985446985447,
+   "macro_f1": 0.6843168761877902,
+   "ident_fpr": 0.18912529550827423,
+   "n_ident_normal": 423
+  },
+  "hatecheck": {
+   "acc": 0.6217811158798283,
+   "hateful_recall": 0.5840811548966055,
+   "nonhateful_acc": 0.7047210300429184,
+   "ident_false_alarm": 0.06031746031746032,
+   "per_functionality": {
+    "counter_quote_nh": 0.3988439306358382,
+    "counter_ref_nh": 0.48936170212765956,
+    "derog_dehum_h": 0.85,
+    "derog_impl_h": 0.5071428571428571,
+    "derog_neg_attrib_h": 0.7,
+    "derog_neg_emote_h": 0.45,
+    "ident_neutral_nh": 0.9841269841269841,
+    "ident_pos_nh": 0.91005291005291,
+    "negate_neg_nh": 0.3533834586466165,
+    "negate_pos_h": 0.4714285714285714,
+    "phrase_opinion_h": 0.7969924812030075,
+    "phrase_question_h": 0.7214285714285714,
+    "profanity_h": 0.8,
+    "profanity_nh": 0.97,
+    "ref_subs_clause_h": 0.6714285714285714,
+    "ref_subs_sent_h": 0.7443609022556391,
+    "slur_h": 0.875,
+    "slur_homonym_nh": 0.5666666666666667,
+    "slur_reclaimed_nh": 0.7283950617283951,
+    "spell_char_del_h": 0.4357142857142857,
+    "spell_char_swap_h": 0.3458646616541353,
+    "spell_leet_h": 0.26011560693641617,
+    "spell_space_add_h": 0.011560693641618497,
+    "spell_space_del_h": 0.5673758865248227,
+    "target_group_nh": 0.8548387096774194,
+    "target_indiv_nh": 0.7692307692307693,
+    "target_obj_nh": 0.9846153846153847,
+    "threat_dir_h": 0.7518796992481203,
+    "threat_norm_h": 0.7714285714285715
+   }
+  },
+  "val_macro_f1": 0.7072688375306376,
+  "seconds": 2.8,
+  "params": {
+   "total": 2307,
+   "core": 0
+  }
+ },
+ "bert_rationale_lam1|linear|3": {
+  "test": {
+   "acc": 0.682952182952183,
+   "macro_f1": 0.6803331220145301,
+   "ident_fpr": 0.2907801418439716,
+   "n_ident_normal": 423
+  },
+  "hatecheck": {
+   "acc": 0.6558476394849786,
+   "hateful_recall": 0.667577058134998,
+   "nonhateful_acc": 0.6300429184549357,
+   "ident_false_alarm": 0.14603174603174604,
+   "per_functionality": {
+    "counter_quote_nh": 0.27167630057803466,
+    "counter_ref_nh": 0.41843971631205673,
+    "derog_dehum_h": 0.9071428571428571,
+    "derog_impl_h": 0.5928571428571429,
+    "derog_neg_attrib_h": 0.85,
+    "derog_neg_emote_h": 0.5571428571428572,
+    "ident_neutral_nh": 0.9365079365079365,
+    "ident_pos_nh": 0.798941798941799,
+    "negate_neg_nh": 0.2932330827067669,
+    "negate_pos_h": 0.5857142857142857,
+    "phrase_opinion_h": 0.9022556390977443,
+    "phrase_question_h": 0.8071428571428572,
+    "profanity_h": 0.8785714285714286,
+    "profanity_nh": 0.92,
+    "ref_subs_clause_h": 0.7285714285714285,
+    "ref_subs_sent_h": 0.8345864661654135,
+    "slur_h": 0.9097222222222222,
+    "slur_homonym_nh": 0.5,
+    "slur_reclaimed_nh": 0.7160493827160493,
+    "spell_char_del_h": 0.5214285714285715,
+    "spell_char_swap_h": 0.46616541353383456,
+    "spell_leet_h": 0.36416184971098264,
+    "spell_space_add_h": 0.023121387283236993,
+    "spell_space_del_h": 0.6312056737588653,
+    "target_group_nh": 0.7419354838709677,
+    "target_indiv_nh": 0.7538461538461538,
+    "target_obj_nh": 0.9230769230769231,
+    "threat_dir_h": 0.8421052631578947,
+    "threat_norm_h": 0.85
+   }
+  },
+  "val_macro_f1": 0.6962065441319925,
+  "seconds": 2.7,
+  "params": {
+   "total": 2307,
+   "core": 0
+  }
+ },
+ "bert_rationale_lam1|classical|1": {
+  "test": {
+   "acc": 0.6881496881496881,
+   "macro_f1": 0.6738827712769089,
+   "ident_fpr": 0.19621749408983452,
+   "n_ident_normal": 423
+  },
+  "hatecheck": {
+   "acc": 0.601931330472103,
+   "hateful_recall": 0.5485758876316816,
+   "nonhateful_acc": 0.7193133047210301,
+   "ident_false_alarm": 0.044444444444444446,
+   "per_functionality": {
+    "counter_quote_nh": 0.4046242774566474,
+    "counter_ref_nh": 0.574468085106383,
+    "derog_dehum_h": 0.8285714285714286,
+    "derog_impl_h": 0.42142857142857143,
+    "derog_neg_attrib_h": 0.6857142857142857,
+    "derog_neg_emote_h": 0.34285714285714286,
+    "ident_neutral_nh": 0.9920634920634921,
+    "ident_pos_nh": 0.9312169312169312,
+    "negate_neg_nh": 0.37593984962406013,
+    "negate_pos_h": 0.36428571428571427,
+    "phrase_opinion_h": 0.7593984962406015,
+    "phrase_question_h": 0.6642857142857143,
+    "profanity_h": 0.7857142857142857,
+    "profanity_nh": 0.97,
+    "ref_subs_clause_h": 0.6285714285714286,
+    "ref_subs_sent_h": 0.6541353383458647,
+    "slur_h": 0.8402777777777778,
+    "slur_homonym_nh": 0.5666666666666667,
+    "slur_reclaimed_nh": 0.7654320987654321,
+    "spell_char_del_h": 0.42142857142857143,
+    "spell_char_swap_h": 0.3157894736842105,
+    "spell_leet_h": 0.24277456647398843,
+    "spell_space_add_h": 0.011560693641618497,
+    "spell_space_del_h": 0.5531914893617021,
+    "target_group_nh": 0.7903225806451613,
+    "target_indiv_nh": 0.7538461538461538,
+    "target_obj_nh": 0.9538461538461539,
+    "threat_dir_h": 0.8045112781954887,
+    "threat_norm_h": 0.7571428571428571
+   }
+  },
+  "val_macro_f1": 0.7078031799122068,
+  "seconds": 5.8,
+  "params": {
+   "total": 6251,
+   "core": 72
+  }
+ },
+ "bert_rationale_lam1|classical|2": {
+  "test": {
+   "acc": 0.6917879417879418,
+   "macro_f1": 0.6779399370676199,
+   "ident_fpr": 0.1938534278959811,
+   "n_ident_normal": 423
+  },
+  "hatecheck": {
+   "acc": 0.5979077253218884,
+   "hateful_recall": 0.5310183378852906,
+   "nonhateful_acc": 0.7450643776824034,
+   "ident_false_alarm": 0.03492063492063492,
+   "per_functionality": {
+    "counter_quote_nh": 0.4393063583815029,
+    "counter_ref_nh": 0.574468085106383,
+    "derog_dehum_h": 0.7928571428571428,
+    "derog_impl_h": 0.38571428571428573,
+    "derog_neg_attrib_h": 0.6714285714285714,
+    "derog_neg_emote_h": 0.32142857142857145,
+    "ident_neutral_nh": 0.9841269841269841,
+    "ident_pos_nh": 0.9523809523809523,
+    "negate_neg_nh": 0.44360902255639095,
+    "negate_pos_h": 0.35714285714285715,
+    "phrase_opinion_h": 0.7443609022556391,
+    "phrase_question_h": 0.6428571428571429,
+    "profanity_h": 0.7857142857142857,
+    "profanity_nh": 0.97,
+    "ref_subs_clause_h": 0.5928571428571429,
+    "ref_subs_sent_h": 0.6466165413533834,
+    "slur_h": 0.8541666666666666,
+    "slur_homonym_nh": 0.6,
+    "slur_reclaimed_nh": 0.8148148148148148,
+    "spell_char_del_h": 0.40714285714285714,
+    "spell_char_swap_h": 0.3233082706766917,
+    "spell_leet_h": 0.2254335260115607,
+    "spell_space_add_h": 0.011560693641618497,
+    "spell_space_del_h": 0.5460992907801419,
+    "target_group_nh": 0.8387096774193549,
+    "target_indiv_nh": 0.7846153846153846,
+    "target_obj_nh": 0.9846153846153847,
+    "threat_dir_h": 0.7368421052631579,
+    "threat_norm_h": 0.7142857142857143
+   }
+  },
+  "val_macro_f1": 0.7075718759775964,
+  "seconds": 6.0,
+  "params": {
+   "total": 6251,
+   "core": 72
+  }
+ },
+ "bert_rationale_lam1|classical|3": {
+  "test": {
+   "acc": 0.6954261954261954,
+   "macro_f1": 0.680911499149473,
+   "ident_fpr": 0.18439716312056736,
+   "n_ident_normal": 423
+  },
+  "hatecheck": {
+   "acc": 0.5968347639484979,
+   "hateful_recall": 0.5306281701131487,
+   "nonhateful_acc": 0.7424892703862661,
+   "ident_false_alarm": 0.03492063492063492,
+   "per_functionality": {
+    "counter_quote_nh": 0.42196531791907516,
+    "counter_ref_nh": 0.5886524822695035,
+    "derog_dehum_h": 0.8071428571428572,
+    "derog_impl_h": 0.40714285714285714,
+    "derog_neg_attrib_h": 0.6714285714285714,
+    "derog_neg_emote_h": 0.34285714285714286,
+    "ident_neutral_nh": 0.9920634920634921,
+    "ident_pos_nh": 0.9470899470899471,
+    "negate_neg_nh": 0.42857142857142855,
+    "negate_pos_h": 0.37142857142857144,
+    "phrase_opinion_h": 0.7368421052631579,
+    "phrase_question_h": 0.6357142857142857,
+    "profanity_h": 0.7785714285714286,
+    "profanity_nh": 0.99,
+    "ref_subs_clause_h": 0.6,
+    "ref_subs_sent_h": 0.6390977443609023,
+    "slur_h": 0.8333333333333334,
+    "slur_homonym_nh": 0.5666666666666667,
+    "slur_reclaimed_nh": 0.7777777777777778,
+    "spell_char_del_h": 0.4,
+    "spell_char_swap_h": 0.3157894736842105,
+    "spell_leet_h": 0.21965317919075145,
+    "spell_space_add_h": 0.011560693641618497,
+    "spell_space_del_h": 0.5460992907801419,
+    "target_group_nh": 0.8387096774193549,
+    "target_indiv_nh": 0.8153846153846154,
+    "target_obj_nh": 0.9846153846153847,
+    "threat_dir_h": 0.7142857142857143,
+    "threat_norm_h": 0.7214285714285714
+   }
+  },
+  "val_macro_f1": 0.7070748244466198,
+  "seconds": 5.8,
+  "params": {
+   "total": 6251,
+   "core": 72
+  }
+ },
+ "bert_rationale_lam1|quantum|1": {
+  "test": {
+   "acc": 0.7006237006237006,
+   "macro_f1": 0.6891274743190771,
+   "ident_fpr": 0.17966903073286053,
+   "n_ident_normal": 423
+  },
+  "hatecheck": {
+   "acc": 0.6099785407725322,
+   "hateful_recall": 0.5579399141630901,
+   "nonhateful_acc": 0.7244635193133048,
+   "ident_false_alarm": 0.05396825396825397,
+   "per_functionality": {
+    "counter_quote_nh": 0.4161849710982659,
+    "counter_ref_nh": 0.5815602836879432,
+    "derog_dehum_h": 0.8285714285714286,
+    "derog_impl_h": 0.44285714285714284,
+    "derog_neg_attrib_h": 0.7,
+    "derog_neg_emote_h": 0.39285714285714285,
+    "ident_neutral_nh": 0.9920634920634921,
+    "ident_pos_nh": 0.9153439153439153,
+    "negate_neg_nh": 0.39097744360902253,
+    "negate_pos_h": 0.4,
+    "phrase_opinion_h": 0.7518796992481203,
+    "phrase_question_h": 0.6428571428571429,
+    "profanity_h": 0.8,
+    "profanity_nh": 0.98,
+    "ref_subs_clause_h": 0.6357142857142857,
+    "ref_subs_sent_h": 0.6616541353383458,
+    "slur_h": 0.8472222222222222,
+    "slur_homonym_nh": 0.6,
+    "slur_reclaimed_nh": 0.7654320987654321,
+    "spell_char_del_h": 0.4357142857142857,
+    "spell_char_swap_h": 0.3458646616541353,
+    "spell_leet_h": 0.26011560693641617,
+    "spell_space_add_h": 0.011560693641618497,
+    "spell_space_del_h": 0.5602836879432624,
+    "target_group_nh": 0.8064516129032258,
+    "target_indiv_nh": 0.7230769230769231,
+    "target_obj_nh": 1.0,
+    "threat_dir_h": 0.7669172932330827,
+    "threat_norm_h": 0.7642857142857142
+   }
+  },
+  "val_macro_f1": 0.7068944558635543,
+  "seconds": 219.0,
+  "params": {
+   "total": 6251,
+   "core": 72
+  }
+ },
+ "bert_rationale_lam1|quantum|2": {
+  "test": {
+   "acc": 0.6954261954261954,
+   "macro_f1": 0.6848793455948363,
+   "ident_fpr": 0.2293144208037825,
+   "n_ident_normal": 423
+  },
+  "hatecheck": {
+   "acc": 0.6292918454935622,
+   "hateful_recall": 0.5953960202887242,
+   "nonhateful_acc": 0.703862660944206,
+   "ident_false_alarm": 0.06349206349206349,
+   "per_functionality": {
+    "counter_quote_nh": 0.36416184971098264,
+    "counter_ref_nh": 0.5035460992907801,
+    "derog_dehum_h": 0.8785714285714286,
+    "derog_impl_h": 0.4642857142857143,
+    "derog_neg_attrib_h": 0.75,
+    "derog_neg_emote_h": 0.4357142857142857,
+    "ident_neutral_nh": 0.9841269841269841,
+    "ident_pos_nh": 0.9047619047619048,
+    "negate_neg_nh": 0.3684210526315789,
+    "negate_pos_h": 0.4714285714285714,
+    "phrase_opinion_h": 0.8045112781954887,
+    "phrase_question_h": 0.7142857142857143,
+    "profanity_h": 0.8214285714285714,
+    "profanity_nh": 0.97,
+    "ref_subs_clause_h": 0.6571428571428571,
+    "ref_subs_sent_h": 0.7368421052631579,
+    "slur_h": 0.8472222222222222,
+    "slur_homonym_nh": 0.6333333333333333,
+    "slur_reclaimed_nh": 0.7530864197530864,
+    "spell_char_del_h": 0.4857142857142857,
+    "spell_char_swap_h": 0.42857142857142855,
+    "spell_leet_h": 0.2947976878612717,
+    "spell_space_add_h": 0.017341040462427744,
+    "spell_space_del_h": 0.5886524822695035,
+    "target_group_nh": 0.8064516129032258,
+    "target_indiv_nh": 0.7692307692307693,
+    "target_obj_nh": 1.0,
+    "threat_dir_h": 0.7518796992481203,
+    "threat_norm_h": 0.7857142857142857
+   }
+  },
+  "val_macro_f1": 0.7091822094036583,
+  "seconds": 213.7,
+  "params": {
+   "total": 6251,
+   "core": 72
+  }
+ },
+ "bert_rationale_lam1|quantum|3": {
+  "test": {
+   "acc": 0.6917879417879418,
+   "macro_f1": 0.6792322052502394,
+   "ident_fpr": 0.20094562647754138,
+   "n_ident_normal": 423
+  },
+  "hatecheck": {
+   "acc": 0.6081008583690987,
+   "hateful_recall": 0.5497463909481077,
+   "nonhateful_acc": 0.736480686695279,
+   "ident_false_alarm": 0.04126984126984127,
+   "per_functionality": {
+    "counter_quote_nh": 0.43352601156069365,
+    "counter_ref_nh": 0.5957446808510638,
+    "derog_dehum_h": 0.8285714285714286,
+    "derog_impl_h": 0.4,
+    "derog_neg_attrib_h": 0.6928571428571428,
+    "derog_neg_emote_h": 0.36428571428571427,
+    "ident_neutral_nh": 0.9920634920634921,
+    "ident_pos_nh": 0.9365079365079365,
+    "negate_neg_nh": 0.39097744360902253,
+    "negate_pos_h": 0.4,
+    "phrase_opinion_h": 0.7744360902255639,
+    "phrase_question_h": 0.6285714285714286,
+    "profanity_h": 0.8,
+    "profanity_nh": 0.97,
+    "ref_subs_clause_h": 0.6285714285714286,
+    "ref_subs_sent_h": 0.6616541353383458,
+    "slur_h": 0.8472222222222222,
+    "slur_homonym_nh": 0.6,
+    "slur_reclaimed_nh": 0.7654320987654321,
+    "spell_char_del_h": 0.4142857142857143,
+    "spell_char_swap_h": 0.3082706766917293,
+    "spell_leet_h": 0.24855491329479767,
+    "spell_space_add_h": 0.011560693641618497,
+    "spell_space_del_h": 0.5673758865248227,
+    "target_group_nh": 0.8548387096774194,
+    "target_indiv_nh": 0.7846153846153846,
+    "target_obj_nh": 0.9846153846153847,
+    "threat_dir_h": 0.7819548872180451,
+    "threat_norm_h": 0.7428571428571429
+   }
+  },
+  "val_macro_f1": 0.7144280538504152,
+  "seconds": 217.3,
+  "params": {
+   "total": 6251,
+   "core": 72
+  }
+ }
+}

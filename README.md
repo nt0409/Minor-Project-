@@ -1,6 +1,32 @@
-# Rationale-Guided Attention for Explainable Hate Speech Detection
+# QR-BERT: Rationale-Guided Hybrid Quantum-Classical Transformer for Explainable Hate Speech Detection
 
-Explainable hate speech detection on HateXplain, stress-tested with HateCheck.
+Explainable hate speech detection on HateXplain, stress-tested with HateCheck, with a hybrid quantum-classical classifier.
+
+## QR-BERT (quantum head)
+
+Stage 1 fine-tunes BERT with rationale-guided attention. Stage 2 projects the pooled [CLS] vector to 8 angles and classifies it with an 8-qubit variational quantum circuit (PennyLane, 3 strongly entangling layers, 72 trainable angles). It is compared with a classical head of exactly the same size (6,251 parameters) and a linear head.
+
+| Encoder | Head | Macro-F1 | HateCheck acc | Identity false alarms % |
+|---|---|---|---|---|
+| Plain BERT | Linear | 68.7 ± 0.5 | 62.1 ± 1.4 | 7.5 ± 1.7 |
+| Plain BERT | Classical (matched) | 69.0 ± 0.1 | 63.6 ± 0.9 | 8.1 ± 1.4 |
+| Plain BERT | Quantum (VQC) | 68.9 ± 0.2 | 63.4 ± 1.1 | 8.3 ± 1.3 |
+| Rationale BERT | Linear | 68.3 ± 0.2 | 63.7 ± 1.4 | 9.1 ± 3.9 |
+| Rationale BERT | Classical (matched) | 67.8 ± 0.3 | 59.9 ± 0.2 | 3.8 ± 0.4 |
+| Rationale BERT | Quantum (VQC) | 68.4 ± 0.4 | 61.6 ± 1.0 | 5.3 ± 0.9 |
+
+![Quantum vs classical heads](results/quantum/figs/q_results.png)
+
+```bash
+python src/quantum.py features        # cache encoder features (needs results/models/)
+python src/quantum.py train           # 2 encoders x 3 heads x 3 seeds
+python src/quantum.py noise           # finite shots and depolarizing noise
+python src/quantum.py ablation        # qubits x layers
+python src/xai_analysis.py --models bert_rationale_lam1+quantum_s1 --out results/xai_quantum
+python src/quantum_figures.py
+```
+
+The rest of this README covers the classical models from the first phase of the project.
 
 A three-class detector (hate / offensive / normal) compared across classic ML, classic DL and BERT, with two fixes for identity-term bias: **rationale-guided attention** (train the model to look at the words humans highlighted) and **identity masking** (hide group names during training).
 
@@ -77,6 +103,8 @@ Each BERT run takes about 4 minutes on an NVIDIA L40S with three runs sharing th
 | `src/train_classic.py` | TF-IDF + Logistic Regression, BiLSTM |
 | `src/train_bert.py` | BERT with optional rationale loss and identity masking |
 | `src/aggregate.py` | summary tables, paired bootstrap, charts |
+| `src/quantum.py` | hybrid quantum-classical heads, noise study, ablation |
+| `src/quantum_figures.py` | circuit, architecture and result figures |
 | `src/xai_analysis.py` | attention, Integrated Gradients, LIME and SHAP; ERASER plausibility and faithfulness |
 | `app/demo.py` | Gradio demo with highlighted words |
 | `results/` | per-run metrics, predictions, summary, figures |

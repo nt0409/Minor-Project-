@@ -7,3 +7,4 @@ gradio>=4.0
 captum>=0.7
 shap>=0.46
 lime>=0.2
+pennylane>=0.38
