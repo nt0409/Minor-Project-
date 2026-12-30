@@ -23,8 +23,15 @@ EXAMPLES = ["I am a proud gay man.", "My neighbours are Muslim and they are love
 
 class Detector:
     def __init__(self, path):
+        # "encoder+head" (e.g. bert_rationale_lam1+quantum_s1) is the hybrid QR-BERT model:
+        # the fine-tuned BERT encoder with the trained 8-qubit circuit head from results/quantum/heads
+        path, _, head = path.partition("+")
         self.tok = AutoTokenizer.from_pretrained(path)
-        self.model = AutoModelForSequenceClassification.from_pretrained(path, attn_implementation="eager").eval()
+        self.model = AutoModelForSequenceClassification.from_pretrained(path, attn_implementation="eager", dtype=torch.float32).eval()
+        if head:
+            from quantum import PooledHead, load_head
+            hp = os.path.join(ROOT, "results", "quantum", "heads", f"{os.path.basename(path)}_{head}.pt")
+            self.model.classifier = PooledHead(load_head(hp)).eval()
 
     @torch.no_grad()
     def __call__(self, text):
@@ -40,7 +47,12 @@ class Detector:
         return words, probs, scores / max(scores.max(), 1e-8)
 
 
+DISPLAY = {"bert_plain": "Plain BERT", "bert_rationale_lam1": "Rationale-guided BERT (classical head)",
+           "bert_rationale_lam1+quantum_s1": "QR-BERT (rationale-guided BERT + 8-qubit quantum circuit)"}
+
+
 def render(name, words, probs, scores):
+    name = DISPLAY.get(name, name)
     label = LABELS[int(probs.argmax())]
     spans = " ".join(f'<span style="background:rgba(255,193,7,{s:.2f});padding:2px 4px;border-radius:4px">{html.escape(w)}</span>'
                      for w, s in zip(words, scores))
@@ -72,7 +84,7 @@ if __name__ == "__main__":
     run = lambda text: "".join(render(n, *d(text)) for n, d in detectors.items())
     with gr.Blocks(title="Explainable hate speech detector") as demo:
         gr.Markdown("# Explainable hate speech detector\nYellow = the words the model paid most attention to. "
-                    "Compare plain BERT with the rationale-guided model.")
+                    "Compare plain BERT, the rationale-guided model and the hybrid quantum model QR-BERT.")
         box = gr.Textbox(label="Type a sentence", lines=2, value=a.prefill or "")
         button = gr.Button("Check", variant="primary")
         out = gr.HTML(value=run(a.prefill) if a.prefill else "", label="Model verdicts")  # --prefill shows a result on open
